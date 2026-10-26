@@ -1,6 +1,6 @@
 {
-  "id": "standard",
-  "name": "Rycerz",
+  "id": "spyglass",
+  "name": "Spyglass Knight",
   "maxHp": 12,
   "handLimit": 4,
   "skills": [

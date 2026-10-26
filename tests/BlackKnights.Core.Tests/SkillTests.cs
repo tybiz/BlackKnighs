@@ -130,7 +130,7 @@ public class SkillTests
     [Fact]
     public void Ace_knight_passive_affects_only_its_owner()
     {
-        var m = TestData.NewMatch("ace", "standard");
+        var m = TestData.NewMatch("ace", "spyglass");
         var ace = m.Add(m.State.Players[1].Hand, Suit.Clubs, Rank.Ace);
 
         Assert.Equal([1, 11], m.State.CardValues(m.State.Players[1], ace));

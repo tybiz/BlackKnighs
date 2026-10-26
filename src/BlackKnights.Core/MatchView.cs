@@ -16,7 +16,7 @@ public sealed record SelfView(
     IReadOnlyList<CardView> Table,
     int TableSum,
     int DeckCount,
-    IReadOnlyList<CardView> DiscardPile,
+    int DiscardCount,
     IReadOnlyList<CardId> RevealedToOpponent,
     bool HasPassed,
     int GlobalReadyTick,
@@ -26,6 +26,7 @@ public sealed record SelfView(
     IReadOnlyList<SkillView> Skills);
 
 /// <summary>What a player may know about the opponent: no hand cards, no deck count, no cooldowns.</summary>
+/// <remarks>Discard pile contents are hidden from both players; only skills read them.</remarks>
 public sealed record OpponentView(
     int Index,
     string KnightId,
@@ -34,7 +35,7 @@ public sealed record OpponentView(
     int HandCount,
     int TableCount,
     IReadOnlyList<CardView> RevealedTable,
-    IReadOnlyList<CardView> DiscardPile,
+    int DiscardCount,
     bool ShowsPassed);
 
 /// <summary>Per-player filtered view of the match. The server sends only this to clients.</summary>
@@ -67,7 +68,7 @@ public sealed record MatchView(
             Views(self, self.Table),
             state.TableSum(self),
             self.Deck.Count,
-            Views(self, self.DiscardPile),
+            self.DiscardPile.Count,
             self.RevealedToOpponent.OrderBy(id => id.Value).ToArray(),
             self.HasPassed,
             self.GlobalReadyTick,
@@ -84,7 +85,7 @@ public sealed record MatchView(
             opponent.Hand.Count,
             opponent.Table.Count,
             Views(opponent, opponent.Table.Where(c => opponent.RevealedToOpponent.Contains(c.Id))),
-            Views(opponent, opponent.DiscardPile),
+            opponent.DiscardPile.Count,
             opponent.ShowsPassed);
 
         return new MatchView(state.Tick, state.Rules.TickRate, state.Round, state.Phase, state.PhaseEndTick, state.Target, you, them, state.Result);

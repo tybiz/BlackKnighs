@@ -21,7 +21,7 @@ public class ContentTests
         var knights = ContentLoader.LoadKnights(Path.Combine(TestData.ContentDir, "knights"));
         var registry = EffectRegistry.CreateDefault();
 
-        Assert.Equal(["ace", "diamond", "standard"], knights.Select(k => k.Id).Order());
+        Assert.Equal(["ace", "diamond", "spyglass"], knights.Select(k => k.Id).Order());
         foreach (var knight in knights) registry.Validate(knight);
     }
 

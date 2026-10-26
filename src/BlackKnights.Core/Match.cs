@@ -96,7 +96,7 @@ public sealed class Match
         var tick = State.Tick;
         if (tick < player.GlobalReadyTick) return RejectionReason.OnGlobalCooldown;
 
-        var rejection = command.Command switch
+        return command.Command switch
         {
             DrawCommand => Draw(player, tick),
             DiscardCommand discard => Discard(player, discard.Card, tick),
@@ -104,10 +104,11 @@ public sealed class Match
             UseSkillCommand skill => UseSkill(player, skill, tick),
             _ => throw new ArgumentOutOfRangeException(nameof(command), command.Command, "Unknown command."),
         };
-        if (rejection is null)
-            player.GlobalReadyTick = tick + State.Rules.MsToTicks(State.Rules.GlobalCooldownMs);
-        return rejection;
     }
+
+    /// <summary>Locks all actions for the animation time, or longer if the action has a global cooldown.</summary>
+    void LockActions(PlayerState player, int tick, int globalCooldownMs) =>
+        player.GlobalReadyTick = tick + State.Rules.MsToTicks(Math.Max(State.Rules.ActionLockMs, globalCooldownMs));
 
     RejectionReason? Draw(PlayerState player, int tick)
     {
@@ -116,7 +117,9 @@ public sealed class Match
         if (player.Deck.Count == 0) return RejectionReason.DeckEmpty;
 
         player.Hand.Add(PopTop(player.Deck));
-        player.DrawReadyTick = tick + State.Rules.MsToTicks(State.Rules.ActionCooldownsMs.Draw);
+        var timing = State.Rules.Actions.Draw;
+        player.DrawReadyTick = tick + State.Rules.MsToTicks(timing.CooldownMs);
+        LockActions(player, tick, timing.GlobalCooldownMs);
         return null;
     }
 
@@ -128,7 +131,9 @@ public sealed class Match
 
         player.Hand.Remove(card);
         player.DiscardPile.Add(card);
-        player.DiscardReadyTick = tick + State.Rules.MsToTicks(State.Rules.ActionCooldownsMs.Discard);
+        var timing = State.Rules.Actions.Discard;
+        player.DiscardReadyTick = tick + State.Rules.MsToTicks(timing.CooldownMs);
+        LockActions(player, tick, timing.GlobalCooldownMs);
         return null;
     }
 
@@ -140,7 +145,9 @@ public sealed class Match
 
         player.Hand.Remove(card);
         player.Table.Add(card);
-        player.PlayReadyTick = tick + State.Rules.MsToTicks(State.Rules.ActionCooldownsMs.Play);
+        var timing = State.Rules.Actions.Play;
+        player.PlayReadyTick = tick + State.Rules.MsToTicks(timing.CooldownMs);
+        LockActions(player, tick, timing.GlobalCooldownMs);
         return null;
     }
 
@@ -166,6 +173,7 @@ public sealed class Match
                 skill.UsedThisMatch = true;
                 break;
         }
+        LockActions(player, tick, skill.Definition.GlobalCooldownMs);
         return null;
     }
 

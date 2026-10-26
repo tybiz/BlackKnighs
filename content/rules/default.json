@@ -6,11 +6,11 @@
   "initialHandSize": 2,
   "cardsPerRound": 1,
   "maxRounds": 50,
-  "globalCooldownMs": 1000,
-  "actionCooldownsMs": {
-    "draw": 2000,
-    "discard": 1500,
-    "play": 1500
+  "actionLockMs": 400,
+  "actions": {
+    "draw": { "cooldownMs": 2000 },
+    "discard": { "cooldownMs": 1500 },
+    "play": { "cooldownMs": 1500 }
   },
   "decay": {
     "startRound": 4,

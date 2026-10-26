@@ -44,6 +44,9 @@ public sealed class SkillDefinition
     public required string Effect { get; init; }
     public SkillCooldown Cooldown { get; init; } = new();
 
+    /// <summary>Optional lock on all actions after use; most skills leave it at 0.</summary>
+    public int GlobalCooldownMs { get; init; }
+
     /// <summary>When true the skill cannot be used once the opponent has really passed.</summary>
     public bool BlockedByOpponentPass { get; init; }
 

@@ -18,14 +18,19 @@ internal static class TestData
         TickRate = 20,
         RoundDurationMs = 10_000,  // 200 ticks
         IntermissionMs = 1_000,    // 20 ticks
-        GlobalCooldownMs = 500,    // 10 ticks
-        ActionCooldownsMs = new ActionCooldowns { Draw = 1_000, Discard = 1_000, Play = 1_000 }, // 20 ticks
+        ActionLockMs = 500,        // 10 ticks
+        Actions = new ActionTimings // 20 ticks each, no global cooldown
+        {
+            Draw = new ActionTiming { CooldownMs = 1_000 },
+            Discard = new ActionTiming { CooldownMs = 1_000 },
+            Play = new ActionTiming { CooldownMs = 1_000 },
+        },
         Decay = new DecayRules { StartRound = 4, ValuePerRound = 1 },
     };
 
     public static KnightDefinition Knight(string id) => Knights.Value.Single(k => k.Id == id);
 
-    public static Match NewMatch(string knight0 = "standard", string knight1 = "standard", ulong seed = 1, Ruleset? rules = null) =>
+    public static Match NewMatch(string knight0 = "spyglass", string knight1 = "spyglass", ulong seed = 1, Ruleset? rules = null) =>
         Match.Create(new MatchSetup(seed, rules ?? SimpleRules, [Knight(knight0), Knight(knight1)]));
 
     public static StepResult Do(this Match match, params PlayerCommand[] commands) => match.Step(commands);

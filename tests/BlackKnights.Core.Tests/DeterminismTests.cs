@@ -5,11 +5,11 @@ public class DeterminismTests
     const int TickCap = 200_000;
 
     [Theory]
-    [InlineData(1UL, 100UL, "standard", "standard")]
-    [InlineData(2UL, 200UL, "standard", "diamond")]
+    [InlineData(1UL, 100UL, "spyglass", "spyglass")]
+    [InlineData(2UL, 200UL, "spyglass", "diamond")]
     [InlineData(3UL, 300UL, "ace", "diamond")]
     [InlineData(4UL, 400UL, "diamond", "diamond")]
-    [InlineData(5UL, 500UL, "ace", "standard")]
+    [InlineData(5UL, 500UL, "ace", "spyglass")]
     public void Seed_and_log_reproduce_the_same_hash(ulong seed, ulong botSeed, string knight0, string knight1)
     {
         var original = PlayRandomGame(seed, botSeed, knight0, knight1, checkpointEvery: 250, out var checkpoints);
@@ -26,8 +26,8 @@ public class DeterminismTests
     [Fact]
     public void Same_inputs_twice_give_identical_games()
     {
-        var a = PlayRandomGame(7, 70, "standard", "diamond", checkpointEvery: 0, out _);
-        var b = PlayRandomGame(7, 70, "standard", "diamond", checkpointEvery: 0, out _);
+        var a = PlayRandomGame(7, 70, "spyglass", "diamond", checkpointEvery: 0, out _);
+        var b = PlayRandomGame(7, 70, "spyglass", "diamond", checkpointEvery: 0, out _);
 
         Assert.Equal(a.ComputeHash(), b.ComputeHash());
         Assert.Equal(a.Log.Commands, b.Log.Commands);

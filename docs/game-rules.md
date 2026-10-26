@@ -25,7 +25,9 @@ w `content/` – balans zmienia się w JSON bez kompilacji.
   na stos odrzuconych. Pusta talia → nic.
 - Runda trwa `roundDurationMs` (20–30 s) albo do momentu, gdy **obaj naprawdę spasują**.
 - Akcje: **dobierz**, **odrzuć** (na stos odrzuconych), **zagraj na stół**, **spasuj**, **skill**.
-  - Każda akcja (poza pasem) ma własny cooldown i uruchamia globalny cooldown (GCD).
+  - Każda akcja (poza pasem) ma własny cooldown i blokuje wszystkie akcje na czas animacji
+    (`actionLockMs`). Akcja lub skill może mieć dłuższy globalny cooldown (`globalCooldownMs`),
+    ale większość go nie ma.
   - Po pasie gracz nie może nic robić. Pas jest widoczny dla przeciwnika i może chronić przed
     niektórymi skillami (`blockedByOpponentPass`). Fałszywy pas (skill) – widoczny, ale nie prawdziwy.
 - Po rundzie: rozliczenie obrażeń, stoły trafiają na stosy odrzuconych, przerwa
@@ -57,7 +59,8 @@ Mnożniki rycerza (procenty, wynik zaokrąglany w dół):
 ## Widoczność
 | informacja | właściciel | przeciwnik |
 |---|---|---|
-| HP, rycerz, stos odrzuconych | ✔ | ✔ |
+| HP, rycerz, liczba kart na stosie odrzuconych | ✔ | ✔ |
+| zawartość stosu odrzuconych | ✘ (tylko skille) | ✘ |
 | ręka | ✔ | tylko liczba kart |
 | stół | ✔ (+ suma) | tylko liczba kart + karty odkryte skillem |
 | liczba kart w talii | ✔ | ✘ (trzeba liczyć samemu) |
@@ -65,6 +68,6 @@ Mnożniki rycerza (procenty, wynik zaokrąglany w dół):
 | pas | ✔ | widoczny pas |
 
 ## Rycerze (MVP)
-- **Rycerz** – standardowa talia, skill „Podgląd” (odkrywa losową kartę ze stołu przeciwnika, raz na rundę, blokowany pasem przeciwnika).
+- **Spyglass Knight** – standardowa talia, skill „Podgląd” (odkrywa losową kartę ze stołu przeciwnika, raz na rundę, blokowany pasem przeciwnika).
 - **Diamentowy Rycerz** – talia z samych karo (2 kopie), skill „Złączenie” (łączy 2 karty z ręki w jedną o sumie wartości i wkłada ją w losowe miejsce talii).
 - **Rycerz Asów** – standardowa talia, pasywka: As = 1/2/10/11.

@@ -2,13 +2,13 @@ using BlackKnights.Core.Cards;
 
 namespace BlackKnights.Core.Tests;
 
-// SimpleRules: round 200 ticks, intermission 20, GCD 10, each action cooldown 20.
+// SimpleRules: round 200 ticks, intermission 20, action lock 10, each action cooldown 20, no GCD.
 public class MatchFlowTests
 {
     [Fact]
     public void Match_starts_in_round_one_with_two_cards_each()
     {
-        var m = TestData.NewMatch("standard", "diamond");
+        var m = TestData.NewMatch("spyglass", "diamond");
 
         Assert.Equal(1, m.State.Round);
         Assert.Equal(MatchPhase.Round, m.State.Phase);
@@ -20,7 +20,7 @@ public class MatchFlowTests
     }
 
     [Fact]
-    public void Draw_respects_global_then_action_cooldown()
+    public void Draw_respects_action_lock_then_own_cooldown()
     {
         var m = TestData.NewMatch();
 
@@ -34,7 +34,7 @@ public class MatchFlowTests
     }
 
     [Fact]
-    public void Global_cooldown_is_shared_between_actions()
+    public void Action_lock_is_shared_between_actions()
     {
         var m = TestData.NewMatch();
         var card = m.State.Players[0].Hand[0];
@@ -43,6 +43,40 @@ public class MatchFlowTests
         Assert.Equal(RejectionReason.OnGlobalCooldown, m.Do(0, new PlayCommand(card.Id)));
         m.IdleUntil(10);
         Assert.Null(m.Do(0, new PlayCommand(card.Id)));
+    }
+
+    [Fact]
+    public void Action_with_global_cooldown_locks_longer_than_animation()
+    {
+        var rules = TestData.SimpleRules;
+        var m = TestData.NewMatch(rules: new Content.Ruleset
+        {
+            TickRate = rules.TickRate,
+            RoundDurationMs = rules.RoundDurationMs,
+            ActionLockMs = rules.ActionLockMs,
+            Actions = new Content.ActionTimings
+            {
+                Draw = new Content.ActionTiming { CooldownMs = 1_000, GlobalCooldownMs = 2_000 }, // 40 ticks
+                Play = new Content.ActionTiming(),
+            },
+        });
+        var card = m.State.Players[0].Hand[0];
+
+        Assert.Null(m.Do(0, new DrawCommand()));
+        m.IdleUntil(20);
+        Assert.Equal(RejectionReason.OnGlobalCooldown, m.Do(0, new PlayCommand(card.Id)));
+        m.IdleUntil(40);
+        Assert.Null(m.Do(0, new PlayCommand(card.Id)));
+    }
+
+    [Fact]
+    public void Discard_pile_contents_are_hidden_in_views()
+    {
+        var m = TestData.NewMatch();
+        m.Do(0, new DiscardCommand(m.State.Players[0].Hand[0].Id));
+
+        Assert.Equal(1, m.ViewFor(0).You.DiscardCount);
+        Assert.Equal(1, m.ViewFor(1).Opponent.DiscardCount);
     }
 
     [Fact]
