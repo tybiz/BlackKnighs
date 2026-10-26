@@ -1,0 +1,61 @@
+using System.Text.Json;
+using BlackKnights.Core.Cards;
+
+namespace BlackKnights.Core.Effects;
+
+/// <summary>Aces of the owner may count as any of the configured values.</summary>
+internal sealed class AceValuesPassive(JsonElement p) : PassiveEffect
+{
+    readonly int[] _values = EffectParams.RequiredIntArray(p, "values");
+
+    public override IReadOnlyList<int> ModifyCardValues(Card card, IReadOnlyList<int> values) =>
+        card.Rank == Rank.Ace ? _values : values;
+}
+
+/// <summary>Reveals one random, not yet revealed card from the opponent's table.</summary>
+internal sealed class PeekOpponentTableSkill : SkillEffect
+{
+    public override RejectionReason? Execute(SkillContext context)
+    {
+        var opponent = context.Opponent;
+        var hidden = opponent.Table.Where(c => !opponent.RevealedToOpponent.Contains(c.Id)).ToList();
+        if (hidden.Count == 0) return RejectionReason.InvalidTarget;
+
+        opponent.RevealedToOpponent.Add(hidden[context.Rng.NextInt(hidden.Count)].Id);
+        return null;
+    }
+}
+
+/// <summary>
+/// Combines two hand cards into one whose values are all pairwise sums, and shuffles it into a
+/// random position of the deck.
+/// </summary>
+internal sealed class MergeCardsSkill(JsonElement p) : SkillEffect
+{
+    readonly Suit? _requiredSuit = EffectParams.OptionalEnum<Suit>(p, "requiredSuit");
+
+    public override RejectionReason? Execute(SkillContext context)
+    {
+        if (context.Cards.Count != 2 || context.Cards[0] == context.Cards[1])
+            return RejectionReason.InvalidTarget;
+
+        var self = context.Self;
+        var first = self.FindInHand(context.Cards[0]);
+        var second = self.FindInHand(context.Cards[1]);
+        if (first is null || second is null) return RejectionReason.CardNotInHand;
+        if (_requiredSuit is { } suit && (first.Suit != suit || second.Suit != suit))
+            return RejectionReason.InvalidTarget;
+
+        var values = first.BaseValues
+            .SelectMany(x => second.BaseValues, (x, y) => x + y)
+            .Distinct()
+            .OrderBy(v => v)
+            .ToArray();
+
+        self.Hand.Remove(first);
+        self.Hand.Remove(second);
+        var merged = context.State.CreateCard(first.Suit, null, values);
+        self.Deck.Insert(context.Rng.NextInt(self.Deck.Count + 1), merged);
+        return null;
+    }
+}

@@ -1,0 +1,12 @@
+{
+  "id": "ace",
+  "name": "Rycerz Asów",
+  "maxHp": 10,
+  "handLimit": 4,
+  "passives": [
+    {
+      "effect": "AceValues",
+      "params": { "values": [ 1, 2, 10, 11 ] }
+    }
+  ]
+}

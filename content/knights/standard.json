@@ -1,0 +1,15 @@
+{
+  "id": "standard",
+  "name": "Rycerz",
+  "maxHp": 12,
+  "handLimit": 4,
+  "skills": [
+    {
+      "id": "peek",
+      "name": "Podgląd",
+      "effect": "PeekOpponentTable",
+      "cooldown": { "scope": "Round" },
+      "blockedByOpponentPass": true
+    }
+  ]
+}

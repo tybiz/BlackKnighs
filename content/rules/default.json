@@ -1,0 +1,19 @@
+{
+  "tickRate": 20,
+  "target": 21,
+  "roundDurationMs": 25000,
+  "intermissionMs": 3000,
+  "initialHandSize": 2,
+  "cardsPerRound": 1,
+  "maxRounds": 50,
+  "globalCooldownMs": 1000,
+  "actionCooldownsMs": {
+    "draw": 2000,
+    "discard": 1500,
+    "play": 1500
+  },
+  "decay": {
+    "startRound": 4,
+    "valuePerRound": 1
+  }
+}

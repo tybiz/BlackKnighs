@@ -1,0 +1,59 @@
+using BlackKnights.Core.Cards;
+using BlackKnights.Core.Content;
+
+namespace BlackKnights.Core.Tests;
+
+internal static class TestData
+{
+    public static readonly string ContentDir = Path.Combine(AppContext.BaseDirectory, "content");
+
+    static readonly Lazy<IReadOnlyList<KnightDefinition>> Knights =
+        new(() => ContentLoader.LoadKnights(Path.Combine(ContentDir, "knights")));
+
+    public static Ruleset DefaultRules => ContentLoader.LoadRuleset(Path.Combine(ContentDir, "rules", "default.json"));
+
+    /// <summary>Durations in round tick counts (20 ticks/s) that are easy to reason about in tests.</summary>
+    public static Ruleset SimpleRules => new()
+    {
+        TickRate = 20,
+        RoundDurationMs = 10_000,  // 200 ticks
+        IntermissionMs = 1_000,    // 20 ticks
+        GlobalCooldownMs = 500,    // 10 ticks
+        ActionCooldownsMs = new ActionCooldowns { Draw = 1_000, Discard = 1_000, Play = 1_000 }, // 20 ticks
+        Decay = new DecayRules { StartRound = 4, ValuePerRound = 1 },
+    };
+
+    public static KnightDefinition Knight(string id) => Knights.Value.Single(k => k.Id == id);
+
+    public static Match NewMatch(string knight0 = "standard", string knight1 = "standard", ulong seed = 1, Ruleset? rules = null) =>
+        Match.Create(new MatchSetup(seed, rules ?? SimpleRules, [Knight(knight0), Knight(knight1)]));
+
+    public static StepResult Do(this Match match, params PlayerCommand[] commands) => match.Step(commands);
+
+    public static RejectionReason? Do(this Match match, int player, Command command) =>
+        match.Step([new PlayerCommand(player, command)]).Commands[0].Rejection;
+
+    public static void Idle(this Match match, int ticks)
+    {
+        for (var i = 0; i < ticks; i++) match.Step([]);
+    }
+
+    public static void IdleUntil(this Match match, int tick)
+    {
+        while (match.State.Tick < tick) match.Step([]);
+    }
+
+    public static Card Add(this Match match, List<Card> pile, Suit suit, Rank rank)
+    {
+        var card = match.State.CreateCard(suit, rank);
+        pile.Add(card);
+        return card;
+    }
+
+    public static void SetTable(this Match match, int player, params Rank[] ranks)
+    {
+        var table = match.State.Players[player].Table;
+        table.Clear();
+        foreach (var rank in ranks) match.Add(table, Suit.Spades, rank);
+    }
+}
