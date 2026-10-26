@@ -1,6 +1,10 @@
 <Solution>
   <Folder Name="/src/">
+    <Project Path="src/BlackKnights.Api/BlackKnights.Api.csproj" />
+    <Project Path="src/BlackKnights.Application/BlackKnights.Application.csproj" />
     <Project Path="src/BlackKnights.Core/BlackKnights.Core.csproj" />
+    <Project Path="src/BlackKnights.Domain/BlackKnights.Domain.csproj" />
+    <Project Path="src/BlackKnights.Infrastructure/BlackKnights.Infrastructure.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/BlackKnights.Core.Tests/BlackKnights.Core.Tests.csproj" />
