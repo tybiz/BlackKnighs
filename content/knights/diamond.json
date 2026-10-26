@@ -1,6 +1,6 @@
 {
   "id": "diamond",
-  "name": "Diamentowy Rycerz",
+  "name": "Diamond Knight",
   "maxHp": 12,
   "handLimit": 4,
   "deck": {
@@ -10,7 +10,7 @@
   "skills": [
     {
       "id": "merge",
-      "name": "Złączenie",
+      "name": "Merge",
       "effect": "MergeCards",
       "cooldown": { "scope": "Time", "ms": 4000 },
       "params": { "requiredSuit": "Diamonds" }

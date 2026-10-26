@@ -6,7 +6,7 @@
   "skills": [
     {
       "id": "peek",
-      "name": "Podgląd",
+      "name": "Peek",
       "effect": "PeekOpponentTable",
       "cooldown": { "scope": "Round" },
       "blockedByOpponentPass": true

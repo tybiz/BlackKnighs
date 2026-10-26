@@ -1,73 +1,73 @@
-# Black Knights – zasady (stan ustaleń)
+# Black Knights – rules (current agreements)
 
-Wstępne założenia, będą się zmieniać. Wartości liczbowe (cooldowny, HP, czasy) to placeholdery
-w `content/` – balans zmienia się w JSON bez kompilacji.
+Early assumptions, expected to change. Numeric values (cooldowns, HP, durations) are placeholders
+in `content/`; balance is tuned in JSON without recompiling.
 
-## Mecz
-- 1v1, każdy gracz wybiera rycerza i ma **własną talię**.
-- Rycerz określa: HP, limit ręki, mnożniki obrażeń, talię, pasywki i skille.
-- Koniec meczu:
-  - HP gracza ≤ 0 → przegrywa,
-  - obaj zginęliby w tej samej rundzie → obrażenia z przekroczenia wchodzą pierwsze: ginie gracz
-    z **większym przekroczeniem**, a drugi nie dostaje obrażeń; równe przekroczenie → **remis**
-    (zero zmian rankingu),
-  - obaj mają pustą talię i rękę → wygrywa ten z większym HP, równe HP → remis,
-  - bezpiecznik: limit rund (`maxRounds`) → rozstrzygnięcie po HP.
+## Match
+- 1v1. Each player picks a knight and has **their own deck**.
+- A knight defines: HP, hand limit, damage multipliers, deck, passives and skills.
+- The match ends when:
+  - a player's HP drops to ≤ 0 → that player loses,
+  - both would die in the same round → overshoot damage lands first: the player with the
+    **bigger overshoot** dies and the other takes no damage; equal overshoot → **draw**
+    (no rating change),
+  - both players have an empty deck and hand → higher HP wins, equal HP → draw,
+  - safety limit: round cap (`maxRounds`) → decided by HP.
 
-## Czas
-- Symulacja na stałych tickach (`tickRate`, domyślnie 20/s). Wszystkie czasy z JSON (ms) są
-  przeliczane na ticki (zaokrąglenie w górę).
-- Komendy w tym samym ticku wykonują się w kolejności dotarcia; kolejność trafia do logu.
+## Time
+- The simulation runs on fixed ticks (`tickRate`, 20/s by default). All JSON durations (ms) are
+  converted to ticks (rounded up).
+- Commands in the same tick execute in arrival order; that order is recorded in the log.
 
-## Runda
-- Start meczu: każdy dobiera `initialHandSize` (2) kart na rękę.
-- Od 2. rundy na starcie rundy każdy dobiera `cardsPerRound` (1) kartę; pełna ręka → karta idzie
-  na stos odrzuconych. Pusta talia → nic.
-- Runda trwa `roundDurationMs` (20–30 s) albo do momentu, gdy **obaj naprawdę spasują**.
-- Akcje: **dobierz**, **odrzuć** (na stos odrzuconych), **zagraj na stół**, **spasuj**, **skill**.
-  - Każda akcja (poza pasem) ma własny cooldown i blokuje wszystkie akcje na czas animacji
-    (`actionLockMs`). Akcja lub skill może mieć dłuższy globalny cooldown (`globalCooldownMs`),
-    ale większość go nie ma.
-  - Po pasie gracz nie może nic robić. Pas jest widoczny dla przeciwnika i może chronić przed
-    niektórymi skillami (`blockedByOpponentPass`). Fałszywy pas (skill) – widoczny, ale nie prawdziwy.
-- Po rundzie: rozliczenie obrażeń, stoły trafiają na stosy odrzuconych, przerwa
-  `intermissionMs`, kolejna runda.
+## Round
+- Match start: each player draws `initialHandSize` (2) cards into their hand.
+- From round 2, each player draws `cardsPerRound` (1) card at round start; with a full hand the
+  card goes to the discard pile. Empty deck → nothing.
+- A round lasts `roundDurationMs` (20–30 s) or until **both players really pass**.
+- Actions: **draw**, **discard** (to the discard pile), **play to table**, **pass**, **skill**.
+  - Every action except pass has its own cooldown and locks all actions for the animation time
+    (`actionLockMs`). An action or skill may have a longer global cooldown (`globalCooldownMs`),
+    but most don't.
+  - After passing a player can't do anything. A pass is visible to the opponent and may protect
+    against some skills (`blockedByOpponentPass`). Fake pass (skill): visible, but not real.
+- After the round: damage is resolved, tables go to the discard piles, an intermission of
+  `intermissionMs`, then the next round.
 
-## Wartości kart
-- 2–10 wg oczek, J/Q/K = 10, As = 1 lub 11 (zawsze najkorzystniej).
-- Suma stołu: największa możliwa ≤ 21, a jeśli się nie da – najmniejsze przekroczenie.
-- Pasywki mogą zmieniać zbiór wartości (np. rycerz asów: As = 1/2/10/11).
-- **Decay:** od rundy `decay.startRound` każda karta ma `+valuePerRound` za każdą kolejną rundę
-  (może być ujemne, minimum 0). Cel jest wymuszenie przekroczeń.
+## Card values
+- 2–10 by pips, J/Q/K = 10, Ace = 1 or 11 (always the most favourable).
+- Table total: the highest possible ≤ 21, otherwise the smallest overshoot.
+- Passives can change the set of values (e.g. Ace Knight: Ace = 1/2/10/11).
+- **Decay:** from round `decay.startRound`, every card gets `+valuePerRound` for each further round
+  (can be negative, minimum 0). The goal is to force overshoots.
 
-## Obrażenia (cel 21, wspólny)
-`o` = przekroczenie (suma − 21).
+## Damage (target 21, shared)
+`o` = overshoot (total − 21).
 
-| sytuacja | dostaje A | dostaje B |
+| situation | A takes | B takes |
 |---|---|---|
-| obaj ≤ 21, A < B | B − A | 0 |
+| both ≤ 21, A < B | B − A | 0 |
 | A > 21, B ≤ 21 | 2·o(A) | A − B |
-| obaj > 21 | o(A) | o(B) |
+| both > 21 | o(A) | o(B) |
 
-Przykłady: 23/21 → 4/2, 23/18 → 4/5, 23/25 → 2/4, 22/21 → 2/1, 22/0 → 2/22, 18/20 → 2/0.
+Examples: 23/21 → 4/2, 23/18 → 4/5, 23/25 → 2/4, 22/21 → 2/1, 22/0 → 2/22, 18/20 → 2/0.
 
-Mnożniki rycerza (procenty, wynik zaokrąglany w dół):
-- `damageDealtPercent` – obrażenia z porównania zadawane przeciwnikowi,
-- `damageTakenPercent` – wszystkie obrażenia otrzymywane,
-- `overshootDamagePercent` – obrażenia za własne przekroczenie.
+Knight multipliers (percent, result rounded down):
+- `damageDealtPercent` – comparison damage dealt to the opponent,
+- `damageTakenPercent` – all damage received,
+- `overshootDamagePercent` – damage for the knight's own overshoot.
 
-## Widoczność
-| informacja | właściciel | przeciwnik |
+## Visibility
+| information | owner | opponent |
 |---|---|---|
-| HP, rycerz, liczba kart na stosie odrzuconych | ✔ | ✔ |
-| zawartość stosu odrzuconych | ✘ (tylko skille) | ✘ |
-| ręka | ✔ | tylko liczba kart |
-| stół | ✔ (+ suma) | tylko liczba kart + karty odkryte skillem |
-| liczba kart w talii | ✔ | ✘ (trzeba liczyć samemu) |
-| cooldowny | ✔ | ✘ |
-| pas | ✔ | widoczny pas |
+| HP, knight, discard pile card count | ✔ | ✔ |
+| discard pile contents | ✘ (skills only) | ✘ |
+| hand | ✔ | card count only |
+| table | ✔ (+ total) | card count + cards revealed by skills |
+| deck card count | ✔ | ✘ (has to be tracked manually) |
+| cooldowns | ✔ | ✘ |
+| pass | ✔ | visible pass |
 
-## Rycerze (MVP)
-- **Spyglass Knight** – standardowa talia, skill „Podgląd” (odkrywa losową kartę ze stołu przeciwnika, raz na rundę, blokowany pasem przeciwnika).
-- **Diamentowy Rycerz** – talia z samych karo (2 kopie), skill „Złączenie” (łączy 2 karty z ręki w jedną o sumie wartości i wkłada ją w losowe miejsce talii).
-- **Rycerz Asów** – standardowa talia, pasywka: As = 1/2/10/11.
+## Knights (MVP)
+- **Spyglass Knight** – standard deck, skill "Peek" (reveals a random card from the opponent's table, once per round, blocked by the opponent's pass).
+- **Diamond Knight** – diamonds-only deck (2 copies), skill "Merge" (combines 2 hand cards into one with the summed value and puts it at a random position in the deck).
+- **Ace Knight** – standard deck, passive: Ace = 1/2/10/11.
