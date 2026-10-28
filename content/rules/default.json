@@ -13,7 +13,7 @@
     "play": { "cooldownMs": 1500 }
   },
   "decay": {
-    "startRound": 4,
+    "startRound": 5,
     "valuePerRound": 1
   }
 }

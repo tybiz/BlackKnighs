@@ -5,7 +5,7 @@ namespace BlackKnights.Core;
 
 public enum MatchPhase { Round, Intermission, Finished }
 
-public enum MatchEndReason { HpDepleted, OutOfCards, MaxRounds }
+public enum MatchEndReason { HpDepleted, OutOfCards, MaxRounds, Forfeit }
 
 /// <summary>Winner is null for a draw.</summary>
 public sealed record MatchResult(int? Winner, MatchEndReason Reason);

@@ -12,7 +12,9 @@ in `content/`; balance is tuned in JSON without recompiling.
     **bigger overshoot** dies and the other takes no damage; equal overshoot → **draw**
     (no rating change),
   - both players have an empty deck and hand → higher HP wins, equal HP → draw,
-  - safety limit: round cap (`maxRounds`) → decided by HP.
+  - safety limit: round cap (`maxRounds`) → decided by HP,
+  - a player forfeits (surrender, or ran out of reconnect time online) → the other wins;
+    both in the same tick → draw.
 
 ## Time
 - The simulation runs on fixed ticks (`tickRate`, 20/s by default). All JSON durations (ms) are

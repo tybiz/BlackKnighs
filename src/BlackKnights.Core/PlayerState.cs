@@ -31,6 +31,8 @@ public sealed class PlayerState
     /// <summary>What the opponent sees. Differs from <see cref="HasPassed"/> only when faked.</summary>
     public bool ShowsPassed { get; internal set; }
 
+    public bool Forfeited { get; internal set; }
+
     public int GlobalReadyTick { get; internal set; }
     public int DrawReadyTick { get; internal set; }
     public int DiscardReadyTick { get; internal set; }

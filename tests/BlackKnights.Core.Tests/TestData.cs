@@ -1,3 +1,4 @@
+using BlackKnights.Core.Bots;
 using BlackKnights.Core.Cards;
 using BlackKnights.Core.Content;
 
@@ -9,6 +10,12 @@ internal static class TestData
 
     static readonly Lazy<IReadOnlyList<KnightDefinition>> Knights =
         new(() => ContentLoader.LoadKnights(Path.Combine(ContentDir, "knights")));
+
+    static readonly Lazy<IReadOnlyList<KnightDefinition>> Enemies =
+        new(() => ContentLoader.LoadKnights(Path.Combine(ContentDir, "enemies")));
+
+    static readonly Lazy<IReadOnlyList<BotDefinition>> Bots =
+        new(() => ContentLoader.LoadBots(Path.Combine(ContentDir, "bots")));
 
     public static Ruleset DefaultRules => ContentLoader.LoadRuleset(Path.Combine(ContentDir, "rules", "default.json"));
 
@@ -30,8 +37,13 @@ internal static class TestData
 
     public static KnightDefinition Knight(string id) => Knights.Value.Single(k => k.Id == id);
 
+    /// <summary>A playable knight or a campaign enemy.</summary>
+    public static KnightDefinition Character(string id) => Knights.Value.Concat(Enemies.Value).Single(k => k.Id == id);
+
+    public static BotDefinition Bot(string id) => Bots.Value.Single(b => b.Id == id);
+
     public static Match NewMatch(string knight0 = "spyglass", string knight1 = "spyglass", ulong seed = 1, Ruleset? rules = null) =>
-        Match.Create(new MatchSetup(seed, rules ?? SimpleRules, [Knight(knight0), Knight(knight1)]));
+        Match.Create(new MatchSetup(seed, rules ?? SimpleRules, [Character(knight0), Character(knight1)]));
 
     public static StepResult Do(this Match match, params PlayerCommand[] commands) => match.Step(commands);
 

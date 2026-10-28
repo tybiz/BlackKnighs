@@ -7,6 +7,9 @@ namespace BlackKnights.Infrastructure.Persistence;
 public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(options)
 {
     public DbSet<User> Users => Set<User>();
+    public DbSet<PlayerProfile> PlayerProfiles => Set<PlayerProfile>();
+    public DbSet<MatchRecord> Matches => Set<MatchRecord>();
+    public DbSet<MatchReplay> MatchReplays => Set<MatchReplay>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

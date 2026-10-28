@@ -1,7 +1,7 @@
 {
   "id": "ace",
   "name": "Ace Knight",
-  "maxHp": 10,
+  "maxHp": 25,
   "handLimit": 4,
   "passives": [
     {

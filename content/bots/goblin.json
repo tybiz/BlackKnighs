@@ -1,0 +1,9 @@
+{
+  "id": "goblin",
+  "name": "Goblin",
+  "knight": "goblin",
+  "reactionMs": { "min": 2000, "max": 4000 },
+  "standMargin": 9,
+  "mistakePercent": 35,
+  "skillPercent": 0
+}

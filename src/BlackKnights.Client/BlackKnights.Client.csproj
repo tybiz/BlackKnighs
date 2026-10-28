@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <!-- Client-side logic shared by every front end (Godot on net8.0, console client, tests). No engine dependency. -->
+    <TargetFrameworks>net8.0;net10.0</TargetFrameworks>
+    <LangVersion>12</LangVersion>
+    <RootNamespace>BlackKnights.Client</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\BlackKnights.Core\BlackKnights.Core.csproj" />
+    <ProjectReference Include="..\BlackKnights.Contracts\BlackKnights.Contracts.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.SignalR.Client" Version="10.0.14" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="BlackKnights.Client.Tests" />
+  </ItemGroup>
+
+</Project>

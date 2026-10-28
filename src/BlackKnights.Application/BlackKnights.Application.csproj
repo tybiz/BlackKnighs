@@ -2,6 +2,8 @@
 
   <ItemGroup>
     <ProjectReference Include="..\BlackKnights.Domain\BlackKnights.Domain.csproj" />
+    <ProjectReference Include="..\BlackKnights.Core\BlackKnights.Core.csproj" />
+    <ProjectReference Include="..\BlackKnights.Contracts\BlackKnights.Contracts.csproj" />
   </ItemGroup>
 
   <ItemGroup>
@@ -14,6 +16,8 @@
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
     <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="10.0.14" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.14" />
+    <PackageReference Include="Microsoft.Extensions.Options.ConfigurationExtensions" Version="10.0.14" />
   </ItemGroup>
 
   <ItemGroup>

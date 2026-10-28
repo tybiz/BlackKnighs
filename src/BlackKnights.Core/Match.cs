@@ -65,6 +65,7 @@ public sealed class Match
             results.Add(new CommandResult(command, Apply(command, events)));
         }
 
+        if (State.Phase != MatchPhase.Finished && State.Players.Any(p => p.Forfeited)) EndByForfeit(events);
         if (State.Phase == MatchPhase.Round && State.Players.All(p => p.HasPassed)) ResolveRound(events);
 
         var result = new StepResult(State.Tick, results, events);
@@ -75,14 +76,23 @@ public sealed class Match
 
     public MatchView ViewFor(int player) => MatchView.Create(State, player);
 
+    public ObserverView ViewForObserver() => ObserverView.Create(State);
+
     public string ComputeHash() => StateHasher.Compute(State);
 
     RejectionReason? Apply(PlayerCommand command, List<MatchEvent> events)
     {
         if (command.Player is not (0 or 1)) return RejectionReason.InvalidPlayer;
-        if (State.Phase != MatchPhase.Round) return RejectionReason.NotInRound;
+        if (State.Phase == MatchPhase.Finished) return RejectionReason.MatchFinished;
 
         var player = State.Players[command.Player];
+        if (command.Command is ForfeitCommand)
+        {
+            player.Forfeited = true;
+            return null;
+        }
+
+        if (State.Phase != MatchPhase.Round) return RejectionReason.NotInRound;
         if (player.HasPassed) return RejectionReason.AlreadyPassed;
 
         if (command.Command is PassCommand)
@@ -228,14 +238,27 @@ public sealed class Match
         var result = CheckEnd();
         if (result is not null)
         {
-            State.Result = result;
-            State.Phase = MatchPhase.Finished;
-            events.Add(new MatchEnded(State.Tick, result));
+            Finish(result, events);
             return;
         }
 
         State.Phase = MatchPhase.Intermission;
         State.PhaseEndTick = State.Tick + State.Rules.MsToTicks(State.Rules.IntermissionMs);
+    }
+
+    /// <summary>Forfeits in the same tick by both players end in a draw.</summary>
+    void EndByForfeit(List<MatchEvent> events)
+    {
+        var (a, b) = (State.Players[0], State.Players[1]);
+        var winner = a.Forfeited && b.Forfeited ? (int?)null : a.Forfeited ? 1 : 0;
+        Finish(new MatchResult(winner, MatchEndReason.Forfeit), events);
+    }
+
+    void Finish(MatchResult result, List<MatchEvent> events)
+    {
+        State.Result = result;
+        State.Phase = MatchPhase.Finished;
+        events.Add(new MatchEnded(State.Tick, result));
     }
 
     MatchResult? CheckEnd()

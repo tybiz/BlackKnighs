@@ -25,9 +25,12 @@ public sealed record SelfView(
     int PlayReadyTick,
     IReadOnlyList<SkillView> Skills);
 
-/// <summary>What a player may know about the opponent: no hand cards, no deck count, no cooldowns.</summary>
-/// <remarks>Discard pile contents are hidden from both players; only skills read them.</remarks>
-public sealed record OpponentView(
+/// <summary>
+/// What others may know about a player: no hand cards, no deck count, no cooldowns.
+/// <see cref="RevealedTable"/> holds the table cards revealed to the viewing opponent by skills.
+/// </summary>
+/// <remarks>Discard pile contents are hidden from everyone; only skills read them.</remarks>
+public sealed record PublicPlayerView(
     int Index,
     string KnightId,
     int Hp,
@@ -36,7 +39,21 @@ public sealed record OpponentView(
     int TableCount,
     IReadOnlyList<CardView> RevealedTable,
     int DiscardCount,
-    bool ShowsPassed);
+    bool ShowsPassed)
+{
+    internal static PublicPlayerView Create(MatchState state, PlayerState player, bool includeRevealed) => new(
+        player.Index,
+        player.Knight.Id,
+        player.Hp,
+        player.Knight.MaxHp,
+        player.Hand.Count,
+        player.Table.Count,
+        includeRevealed
+            ? player.Table.Where(c => player.RevealedToOpponent.Contains(c.Id)).Select(c => CardViews.Create(state, player, c)).ToArray()
+            : [],
+        player.DiscardPile.Count,
+        player.ShowsPassed);
+}
 
 /// <summary>Per-player filtered view of the match. The server sends only this to clients.</summary>
 public sealed record MatchView(
@@ -47,7 +64,7 @@ public sealed record MatchView(
     int PhaseEndTick,
     int Target,
     SelfView You,
-    OpponentView Opponent,
+    PublicPlayerView Opponent,
     MatchResult? Result)
 {
     public static MatchView Create(MatchState state, int playerIndex)
@@ -55,8 +72,7 @@ public sealed record MatchView(
         var self = state.Players[playerIndex];
         var opponent = state.Opponent(self);
 
-        CardView View(PlayerState owner, Card card) => new(card.Id, card.Suit, card.Rank, state.CardValues(owner, card));
-        IReadOnlyList<CardView> Views(PlayerState owner, IEnumerable<Card> cards) => cards.Select(c => View(owner, c)).ToArray();
+        IReadOnlyList<CardView> Views(IEnumerable<Card> cards) => cards.Select(c => CardViews.Create(state, self, c)).ToArray();
 
         var you = new SelfView(
             self.Index,
@@ -64,8 +80,8 @@ public sealed record MatchView(
             self.Hp,
             self.Knight.MaxHp,
             self.Knight.HandLimit,
-            Views(self, self.Hand),
-            Views(self, self.Table),
+            Views(self.Hand),
+            Views(self.Table),
             state.TableSum(self),
             self.Deck.Count,
             self.DiscardPile.Count,
@@ -77,17 +93,38 @@ public sealed record MatchView(
             self.PlayReadyTick,
             self.Skills.Select(s => new SkillView(s.Definition.Id, s.Definition.Name, s.ReadyTick, s.UsedThisRound, s.UsedThisMatch, s.IsReady(state.Tick))).ToArray());
 
-        var them = new OpponentView(
-            opponent.Index,
-            opponent.Knight.Id,
-            opponent.Hp,
-            opponent.Knight.MaxHp,
-            opponent.Hand.Count,
-            opponent.Table.Count,
-            Views(opponent, opponent.Table.Where(c => opponent.RevealedToOpponent.Contains(c.Id))),
-            opponent.DiscardPile.Count,
-            opponent.ShowsPassed);
-
-        return new MatchView(state.Tick, state.Rules.TickRate, state.Round, state.Phase, state.PhaseEndTick, state.Target, you, them, state.Result);
+        return new MatchView(state.Tick, state.Rules.TickRate, state.Round, state.Phase, state.PhaseEndTick, state.Target,
+            you, PublicPlayerView.Create(state, opponent, includeRevealed: true), state.Result);
     }
+}
+
+/// <summary>
+/// What spectators see: public information of both players only. Cards revealed by a skill stay
+/// private to the player who revealed them.
+/// </summary>
+public sealed record ObserverView(
+    int Tick,
+    int TickRate,
+    int Round,
+    MatchPhase Phase,
+    int PhaseEndTick,
+    int Target,
+    IReadOnlyList<PublicPlayerView> Players,
+    MatchResult? Result)
+{
+    public static ObserverView Create(MatchState state) => new(
+        state.Tick,
+        state.Rules.TickRate,
+        state.Round,
+        state.Phase,
+        state.PhaseEndTick,
+        state.Target,
+        state.Players.Select(p => PublicPlayerView.Create(state, p, includeRevealed: false)).ToArray(),
+        state.Result);
+}
+
+internal static class CardViews
+{
+    public static CardView Create(MatchState state, PlayerState owner, Card card) =>
+        new(card.Id, card.Suit, card.Rank, state.CardValues(owner, card));
 }

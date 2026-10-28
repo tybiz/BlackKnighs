@@ -1,5 +1,6 @@
 using Mediator;
 using BlackKnights.Application.Models;
+using BlackKnights.Contracts;
 
 namespace BlackKnights.Application.Features.Users.Commands;
 

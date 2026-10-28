@@ -5,6 +5,7 @@ using Microsoft.Extensions.DependencyInjection;
 using BlackKnights.Infrastructure.Security;
 using BlackKnights.Application.Interfaces;
 using BlackKnights.Infrastructure.Email;
+using BlackKnights.Infrastructure.Game;
 using BlackKnights.Infrastructure.Persistence;
 using BlackKnights.Infrastructure.Persistence.Repositories;
 using StackExchange.Redis;
@@ -32,6 +33,9 @@ public static class DependencyInjection
         services.AddSingleton<IRefreshTokenService, RedisRefreshTokenService>();
 
         services.AddScoped<IUserRepository, UserRepository>();
+        services.AddScoped<IPlayerProfileRepository, PlayerProfileRepository>();
+        services.AddScoped<IMatchRecordRepository, MatchRecordRepository>();
+        services.AddScoped<IMatchReplayRepository, MatchReplayRepository>();
 
         services.AddSingleton<IConnectionMultiplexer>(
             ConnectionMultiplexer.Connect(redis));
@@ -45,6 +49,14 @@ public static class DependencyInjection
         services.AddSingleton<EmailQueue>();
         services.AddSingleton<IEmailService, QueuedEmailService>();
         services.AddHostedService<EmailSenderWorker>();
+
+        //Game: content, matchmaking queue and lobbies in Redis, match loop
+        services.AddSingleton<IGameContent, FileGameContent>();
+        services.AddSingleton<IMatchmakingQueue, RedisMatchmakingQueue>();
+        services.AddSingleton<IPrivateLobbyStore, RedisPrivateLobbyStore>();
+        services.AddHostedService<MatchLoopWorker>();
+        services.AddHostedService<MatchmakingWorker>();
+        services.AddHostedService<ReplayCleanupWorker>();
 
         return services;
     }

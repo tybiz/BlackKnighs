@@ -1,7 +1,7 @@
 {
   "id": "diamond",
   "name": "Diamond Knight",
-  "maxHp": 12,
+  "maxHp": 30,
   "handLimit": 4,
   "deck": {
     "suits": [ "Diamonds" ],

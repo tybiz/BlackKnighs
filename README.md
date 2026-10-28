@@ -1,17 +1,27 @@
 # Black Knights
 
-Real-time 1v1 card game based on head-to-head blackjack. Game rules: [docs/game-rules.md](docs/game-rules.md).
+Real-time 1v1 card game based on head-to-head blackjack.
+
+- Architecture (logic vs presentation layers): [docs/architecture.md](docs/architecture.md)
+- Game rules: [docs/game-rules.md](docs/game-rules.md)
+- Server protocol (SignalR hub, REST, ranking, replays): [docs/server.md](docs/server.md)
 
 ## Projects
 
 | Project | Contents |
 |---|---|
-| `src/BlackKnights.Core` | Deterministic game simulation (no dependencies, net8.0 + net10.0 so Godot can use it) |
-| `src/BlackKnights.Domain` | Entities (`User`), domain exceptions + `ErrorCodes` |
-| `src/BlackKnights.Application` | Mediator commands/queries, FluentValidation validators, interfaces |
-| `src/BlackKnights.Infrastructure` | EF Core + Npgsql, Redis (refresh tokens, verification codes), JWT, MailKit |
-| `src/BlackKnights.Api` | Minimal API endpoints, exception middleware, OpenAPI/Scalar |
+| `src/BlackKnights.Core` | Game logic: deterministic simulation, bots, offline matches, replays, content catalog (no dependencies, net8.0 + net10.0) |
+| `src/BlackKnights.Contracts` | DTOs and hub interfaces shared by server and clients |
+| `src/BlackKnights.Client` | Client logic for every front end: local/online/replay sessions, REST client, SignalR connection |
+| `src/BlackKnights.Domain` | Entities (`User`, `PlayerProfile`, `MatchRecord`, `MatchReplay`), Glicko-2, rank tiers, `ErrorCodes` |
+| `src/BlackKnights.Application` | Mediator commands/queries, validators, interfaces; match runtime (`MatchRunner`, `MatchSession`, `Matchmaker`) |
+| `src/BlackKnights.Infrastructure` | EF Core + Npgsql, Redis (tokens, codes, matchmaking queue, private lobbies), JWT, MailKit, match/matchmaking/cleanup workers |
+| `src/BlackKnights.Api` | Minimal API endpoints, SignalR game hub, exception middleware, OpenAPI/Scalar |
 | `tests/BlackKnights.Core.Tests` | xUnit tests for Core, including replay determinism |
+| `tests/BlackKnights.Server.Tests` | Glicko-2, ranks, matchmaking, match sessions and the game flow through the real handlers |
+| `tests/BlackKnights.Client.Tests` | Client library: sessions, REST client, online play against a running stack |
+| `tests/BlackKnights.Api.IntegrationTests` | SignalR end-to-end tests against a running stack |
+| `black-knights/` | Godot project (presentation only) |
 | `content/` | Rules and knight definitions (JSON) |
 
 ## Run the backend
@@ -45,6 +55,7 @@ To run the API from the IDE instead, start only the infrastructure (`docker comp
 ## Tests and migrations
 
 ```bash
-dotnet test
-./migrate.sh add <Name>   # needs Postgres and Redis running
+dotnet test                                   # integration tests are skipped
+BK_API_URL=http://localhost:8081 dotnet test  # also runs them against `docker compose up`
+./migrate.sh add <Name>                       # needs Postgres and Redis running
 ```

@@ -51,7 +51,7 @@ public class DeterminismTests
     }
 
     /// <summary>Plays a whole match with a random bot driven by its own RNG, so the log is the only link.</summary>
-    static Match PlayRandomGame(ulong seed, ulong botSeed, string knight0, string knight1, int checkpointEvery, out List<(int Tick, string Hash)> checkpoints)
+    internal static Match PlayRandomGame(ulong seed, ulong botSeed, string knight0, string knight1, int checkpointEvery, out List<(int Tick, string Hash)> checkpoints)
     {
         var match = TestData.NewMatch(knight0, knight1, seed);
         var bot = new Pcg32(botSeed);

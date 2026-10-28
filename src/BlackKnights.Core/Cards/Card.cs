@@ -1,12 +1,26 @@
+using System.Text.Json;
+using System.Text.Json.Serialization;
+
 namespace BlackKnights.Core.Cards;
 
 public enum Suit { Clubs, Diamonds, Hearts, Spades }
 
 public enum Rank { Ace = 1, Two, Three, Four, Five, Six, Seven, Eight, Nine, Ten, Jack, Queen, King }
 
+/// <summary>Serialized as a plain number in JSON.</summary>
+[JsonConverter(typeof(CardIdJsonConverter))]
 public readonly record struct CardId(int Value)
 {
     public override string ToString() => $"#{Value}";
+}
+
+public sealed class CardIdJsonConverter : JsonConverter<CardId>
+{
+    public override CardId Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options) =>
+        new(reader.GetInt32());
+
+    public override void Write(Utf8JsonWriter writer, CardId value, JsonSerializerOptions options) =>
+        writer.WriteNumberValue(value.Value);
 }
 
 /// <summary>

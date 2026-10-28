@@ -26,6 +26,23 @@ public class ContentTests
     }
 
     [Fact]
+    public void Enemies_and_bots_load_and_every_bot_plays_an_existing_character()
+    {
+        var registry = EffectRegistry.CreateDefault();
+        var enemies = ContentLoader.LoadKnights(Path.Combine(TestData.ContentDir, "enemies"));
+        foreach (var enemy in enemies) registry.Validate(enemy);
+        var knights = ContentLoader.LoadKnights(Path.Combine(TestData.ContentDir, "knights"));
+        var characterIds = knights.Concat(enemies).Select(k => k.Id).ToHashSet();
+
+        var bots = ContentLoader.LoadBots(Path.Combine(TestData.ContentDir, "bots"));
+
+        Assert.Contains(enemies, e => e.Id == "goblin");
+        Assert.DoesNotContain(knights, k => k.Id == "goblin"); // the server only loads knights/
+        Assert.All(bots, b => Assert.Contains(b.Knight, characterIds));
+        Assert.All(knights, k => Assert.Contains(bots, b => b.Knight == k.Id));
+    }
+
+    [Fact]
     public void Unknown_property_is_rejected()
     {
         const string json = """{ "id": "x", "name": "X", "maxHp": 10, "maxHP2": 5 }""";

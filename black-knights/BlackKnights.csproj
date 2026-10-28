@@ -1,0 +1,26 @@
+<Project Sdk="Godot.NET.Sdk/4.6.1">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <TargetFramework Condition=" '$(GodotTargetPlatform)' == 'android' ">net9.0</TargetFramework>
+    <EnableDynamicLoading>true</EnableDynamicLoading>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- All game and client logic (sessions, online, replays) comes from here; this project is presentation only. -->
+    <ProjectReference Include="..\src\BlackKnights.Client\BlackKnights.Client.csproj" />
+  </ItemGroup>
+
+  <!--
+    ../content is the only source of rules, knights, enemies and bots. It's copied to res://content on
+    every build (the folder is git-ignored), so the editor and exports see the current version.
+  -->
+  <Target Name="CopyGameContent" BeforeTargets="BeforeBuild">
+    <ItemGroup>
+      <GameContent Include="..\content\**\*.json" />
+    </ItemGroup>
+    <RemoveDir Directories="content" />
+    <Copy SourceFiles="@(GameContent)" DestinationFiles="@(GameContent->'content\%(RecursiveDir)%(Filename)%(Extension)')" />
+  </Target>
+</Project>

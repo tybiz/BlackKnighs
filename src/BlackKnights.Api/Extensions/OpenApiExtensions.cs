@@ -1,4 +1,5 @@
 using BlackKnights.Api.Models;
+using BlackKnights.Contracts;
 
 namespace BlackKnights.Api.Extensions;
 

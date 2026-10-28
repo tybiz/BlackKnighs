@@ -10,7 +10,10 @@ public static class OpenApiSetup
     private static readonly (string Name, string Description)[] Tags =
     [
         ("Auth", "Registration, login, tokens, email confirmation and password reset."),
-        ("Users", "The logged-in user's profile and email change.")
+        ("Users", "The logged-in user's profile and email change."),
+        ("Game", "Rules and knights. Matches themselves run over the SignalR hub at `/hubs/game`."),
+        ("Players", "Ratings, ranks and statistics."),
+        ("Matches", "Match history, live matches and replays.")
     ];
 
     public static IServiceCollection AddBlackKnightsOpenApi(this IServiceCollection services)

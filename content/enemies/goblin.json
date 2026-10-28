@@ -1,0 +1,11 @@
+{
+  "id": "goblin",
+  "name": "Goblin",
+  "maxHp": 10,
+  "handLimit": 3,
+  "deck": {
+    "suits": [ "Clubs", "Spades" ],
+    "ranks": [ "Two", "Three", "Four", "Five", "Six", "Seven" ],
+    "copies": 2
+  }
+}

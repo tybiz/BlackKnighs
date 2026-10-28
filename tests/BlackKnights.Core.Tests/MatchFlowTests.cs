@@ -139,7 +139,7 @@ public class MatchFlowTests
         var resolved = Assert.Single(result.Events.OfType<RoundResolved>());
         Assert.Equal([23, 21], resolved.Sums);
         Assert.Equal([4, 2], resolved.Damage);
-        Assert.Equal([8, 10], m.State.Players.Select(p => p.Hp));
+        Assert.Equal([m.State.Players[0].Knight.MaxHp - 4, m.State.Players[1].Knight.MaxHp - 2], m.State.Players.Select(p => p.Hp));
         Assert.Equal(MatchPhase.Intermission, m.State.Phase);
         Assert.All(m.State.Players, p => Assert.Empty(p.Table));
         Assert.Equal(3, m.State.Players[0].DiscardPile.Count);
@@ -231,7 +231,7 @@ public class MatchFlowTests
         Assert.True(m.IsFinished);
         Assert.Equal(new MatchResult(0, MatchEndReason.HpDepleted), m.State.Result);
         Assert.Single(step.Events.OfType<MatchEnded>());
-        Assert.Equal(RejectionReason.NotInRound, m.Do(0, new DrawCommand()));
+        Assert.Equal(RejectionReason.MatchFinished, m.Do(0, new DrawCommand()));
     }
 
     [Fact]

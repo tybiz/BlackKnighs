@@ -2,6 +2,7 @@ using Mediator;
 using BlackKnights.Application.Interfaces;
 using BlackKnights.Application.Models;
 using BlackKnights.Domain.Exceptions;
+using BlackKnights.Contracts;
 
 namespace BlackKnights.Application.Features.Users.Commands;
 

@@ -1,5 +1,6 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using BlackKnights.Core.Bots;
 
 namespace BlackKnights.Core.Content;
 
@@ -22,25 +23,35 @@ public static class ContentLoader
 
     public static Ruleset LoadRuleset(string path) => ParseRuleset(File.ReadAllText(path));
 
+    public static BotDefinition ParseBot(string json) =>
+        JsonSerializer.Deserialize<BotDefinition>(json, JsonOptions) ?? throw new InvalidDataException("Empty bot definition.");
+
     /// <summary>Loads every <c>*.json</c> in the directory, ordered by file name.</summary>
-    public static IReadOnlyList<KnightDefinition> LoadKnights(string directory)
+    /// <remarks>Works for <c>content/knights</c> and <c>content/enemies</c> (same format).</remarks>
+    public static IReadOnlyList<KnightDefinition> LoadKnights(string directory) =>
+        LoadAll(directory, ParseKnight, k => k.Id, "knight");
+
+    public static IReadOnlyList<BotDefinition> LoadBots(string directory) =>
+        LoadAll(directory, ParseBot, b => b.Id, "bot");
+
+    static IReadOnlyList<T> LoadAll<T>(string directory, Func<string, T> parse, Func<T, string> id, string kind)
     {
-        var knights = new List<KnightDefinition>();
+        var items = new List<T>();
         foreach (var file in Directory.GetFiles(directory, "*.json").OrderBy(f => f, StringComparer.Ordinal))
         {
             try
             {
-                knights.Add(ParseKnight(File.ReadAllText(file)));
+                items.Add(parse(File.ReadAllText(file)));
             }
             catch (JsonException e)
             {
-                throw new InvalidDataException($"Invalid knight file '{file}': {e.Message}", e);
+                throw new InvalidDataException($"Invalid {kind} file '{file}': {e.Message}", e);
             }
         }
 
-        var duplicate = knights.GroupBy(k => k.Id).FirstOrDefault(g => g.Count() > 1);
+        var duplicate = items.GroupBy(id).FirstOrDefault(g => g.Count() > 1);
         if (duplicate is not null)
-            throw new InvalidDataException($"Duplicate knight id '{duplicate.Key}'.");
-        return knights;
+            throw new InvalidDataException($"Duplicate {kind} id '{duplicate.Key}'.");
+        return items;
     }
 }

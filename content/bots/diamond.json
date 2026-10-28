@@ -1,0 +1,9 @@
+{
+  "id": "diamond",
+  "name": "Diamond Knight",
+  "knight": "diamond",
+  "reactionMs": { "min": 800, "max": 1600 },
+  "standMargin": 4,
+  "mistakePercent": 10,
+  "skillPercent": 80
+}

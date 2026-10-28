@@ -1,7 +1,19 @@
+using System.Text.Json.Serialization;
 using BlackKnights.Core.Cards;
 
 namespace BlackKnights.Core;
 
+/// <summary>
+/// A player action. In JSON the <c>type</c> discriminator must be the first property
+/// (e.g. <c>{"type":"play","card":12}</c>).
+/// </summary>
+[JsonPolymorphic(TypeDiscriminatorPropertyName = "type")]
+[JsonDerivedType(typeof(DrawCommand), "draw")]
+[JsonDerivedType(typeof(DiscardCommand), "discard")]
+[JsonDerivedType(typeof(PlayCommand), "play")]
+[JsonDerivedType(typeof(PassCommand), "pass")]
+[JsonDerivedType(typeof(UseSkillCommand), "skill")]
+[JsonDerivedType(typeof(ForfeitCommand), "forfeit")]
 public abstract record Command;
 
 public sealed record DrawCommand() : Command;
@@ -12,9 +24,20 @@ public sealed record PlayCommand(CardId Card) : Command;
 
 public sealed record PassCommand() : Command;
 
-public sealed record UseSkillCommand(string SkillId, IReadOnlyList<CardId> Cards) : Command
+/// <summary>Gives up the match. Accepted in any phase until the match is finished.</summary>
+public sealed record ForfeitCommand() : Command;
+
+public sealed record UseSkillCommand : Command
 {
-    public UseSkillCommand(string skillId) : this(skillId, Array.Empty<CardId>()) { }
+    [JsonConstructor]
+    public UseSkillCommand(string skillId, IReadOnlyList<CardId>? cards = null)
+    {
+        SkillId = skillId;
+        Cards = cards ?? [];
+    }
+
+    public string SkillId { get; }
+    public IReadOnlyList<CardId> Cards { get; }
 
     public bool Equals(UseSkillCommand? other) =>
         other is not null && SkillId == other.SkillId && Cards.SequenceEqual(other.Cards);
@@ -28,6 +51,7 @@ public enum RejectionReason
 {
     InvalidPlayer,
     NotInRound,
+    MatchFinished,
     AlreadyPassed,
     OnGlobalCooldown,
     OnCooldown,

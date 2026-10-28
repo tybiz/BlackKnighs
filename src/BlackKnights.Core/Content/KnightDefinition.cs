@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using BlackKnights.Core.Cards;
 
 namespace BlackKnights.Core.Content;
@@ -34,6 +35,8 @@ public sealed class DeckDefinition
 public sealed class EffectDefinition
 {
     public required string Effect { get; init; }
+
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public JsonElement Params { get; init; }
 }
 
@@ -50,6 +53,7 @@ public sealed class SkillDefinition
     /// <summary>When true the skill cannot be used once the opponent has really passed.</summary>
     public bool BlockedByOpponentPass { get; init; }
 
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public JsonElement Params { get; init; }
 }
 

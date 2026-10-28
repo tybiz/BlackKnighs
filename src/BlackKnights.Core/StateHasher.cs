@@ -36,6 +36,7 @@ public static class StateHasher
                 WriteCards(w, p.DiscardPile);
                 w.Write(p.HasPassed);
                 w.Write(p.ShowsPassed);
+                w.Write(p.Forfeited);
                 w.Write(p.GlobalReadyTick);
                 w.Write(p.DrawReadyTick);
                 w.Write(p.DiscardReadyTick);

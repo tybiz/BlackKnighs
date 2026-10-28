@@ -9,6 +9,7 @@ using Models;
 using Application.Features.Users.Commands;
 using Application.Features.Users.Queries;
 using Application.Models;
+using BlackKnights.Contracts;
 
 
 public static class UserEndpoints

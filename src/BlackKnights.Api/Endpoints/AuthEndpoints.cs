@@ -5,6 +5,7 @@ using BlackKnights.Api.Extensions;
 using BlackKnights.Api.Models;
 using BlackKnights.Application.Features.Users.Commands;
 using BlackKnights.Application.Models;
+using BlackKnights.Contracts;
 
 public static class AuthEndpoints
 {

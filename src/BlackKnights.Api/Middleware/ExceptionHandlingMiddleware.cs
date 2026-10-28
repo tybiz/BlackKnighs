@@ -5,6 +5,7 @@ using Microsoft.EntityFrameworkCore;
 using Domain.Exceptions;
 using Npgsql;
 using Models;
+using BlackKnights.Contracts;
 
 public class ExceptionHandlingMiddleware(
     RequestDelegate next,

@@ -1,14 +1,18 @@
 using Microsoft.EntityFrameworkCore;
 using BlackKnights.Api.Endpoints;
 using BlackKnights.Api.Extensions;
+using BlackKnights.Api.Hubs;
 using BlackKnights.Api.Middleware;
 using BlackKnights.Application;
+using BlackKnights.Application.Interfaces;
 using BlackKnights.Infrastructure;
 using BlackKnights.Infrastructure.Persistence;
 using Scalar.AspNetCore;
 using Serilog;
 using System.Text;
+using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.SignalR;
 using Microsoft.IdentityModel.Tokens;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -26,7 +30,7 @@ var enableDocs = builder.Configuration.GetValue<bool>("EnableSwagger");
 builder.Services.AddBlackKnightsOpenApi();
 builder.Services.AddHttpContextAccessor();
 
-builder.Services.AddApplication();
+builder.Services.AddApplication(builder.Configuration);
 builder.Services.AddInfrastructure(builder.Configuration);
 
 var jwtSecret = builder.Configuration["Jwt:Secret"]
@@ -44,8 +48,29 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
             ValidateLifetime = true,
             ClockSkew = TimeSpan.Zero
         };
+        // WebSockets can't send headers, so the hub takes the token from the query string.
+        options.Events = new JwtBearerEvents
+        {
+            OnMessageReceived = context =>
+            {
+                var token = context.Request.Query["access_token"];
+                if (!string.IsNullOrEmpty(token) && context.HttpContext.Request.Path.StartsWithSegments(GameHub.Path))
+                    context.Token = token;
+                return Task.CompletedTask;
+            }
+        };
     });
 builder.Services.AddAuthorization();
+
+builder.Services.ConfigureHttpJsonOptions(options =>
+    options.SerializerOptions.Converters.Add(new JsonStringEnumConverter()));
+builder.Services.AddSignalR(options => options.AddFilter<GameHubExceptionFilter>())
+    .AddJsonProtocol(options =>
+    {
+        options.PayloadSerializerOptions.Converters.Add(new JsonStringEnumConverter());
+        options.PayloadSerializerOptions.AllowOutOfOrderMetadataProperties = true;
+    });
+builder.Services.AddSingleton<IMatchNotifier, SignalRMatchNotifier>();
 
 builder.Services.AddHealthChecks()
     .AddNpgSql(connectionString)
@@ -63,6 +88,9 @@ builder.Services.AddCors(options =>
 
 var app = builder.Build();
 
+// Load and validate content now, so broken JSON fails the startup instead of the first match.
+app.Services.GetRequiredService<IGameContent>();
+
 //auto migrations because of docker
 using var scope = app.Services.CreateScope();
 var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
@@ -78,6 +106,8 @@ app.MapHealthChecks("/health");
 
 app.MapAuthEndpoints();
 app.MapUserEndpoints();
+app.MapGameEndpoints();
+app.MapHub<GameHub>(GameHub.Path);
 
 if (app.Environment.IsDevelopment() || enableDocs)
 {
