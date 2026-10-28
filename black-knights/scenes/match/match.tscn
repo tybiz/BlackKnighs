@@ -1,0 +1,8 @@
+[gd_scene format=3 uid="uid://smm8j41excw4"]
+
+[ext_resource type="Script" uid="uid://dysthejbt8gno" path="res://scenes/match/MatchScene.cs" id="1_yqfj7"]
+
+[node name="match" type="Control" unique_id=2069992904]
+layout_mode = 3
+anchors_preset = 0
+script = ExtResource("1_yqfj7")

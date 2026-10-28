@@ -1,7 +1,7 @@
 using BlackKnights.Core.Content;
 using Godot;
 
-namespace BlackKnights.Client.Platform;
+namespace BlackKnights.Game.Platform;
 
 /// <summary>
 /// Reads game content from <c>res://content</c> (copied from the repository's <c>content/</c> on every build).

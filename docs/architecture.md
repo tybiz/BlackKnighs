@@ -97,10 +97,14 @@ currentSession?.Update(delta);
 
 | Folder | Layer | Contents |
 |---|---|---|
+| `scenes/` | Presentation | Scenes (`.tscn`) with their scripts next to them, grouped by feature (menus, match, online, campaign…). |
+| `autoload/` | Presentation / glue | Singletons holding library objects (content, session, API connection) and switching scenes. |
 | `scripts/Platform/` | Adapter | Thin glue between Godot APIs and library interfaces, e.g. `GodotContentSource` (implements Core's `IContentSource` with `res://` file access). No game logic. |
-| `scripts/Presentation/` | Presentation | Scene scripts, `AssetPaths` (which art belongs to which content id), input handling, animation. |
-| `assets/` | Presentation | Art, fonts, sound. |
+| `scripts/Presentation/` | Presentation | Helpers without a scene, e.g. `AssetPaths` (which art belongs to which content id). |
+| `themes/`, `assets/` | Presentation | UI theme, art, fonts, sound. |
 | `content/` | — | Generated copy of the repository's `content/` (data, not code). |
+
+Godot code uses the `BlackKnights.Game.*` namespaces; the full scene list is in [godot-scenes.md](godot-scenes.md).
 
 The Godot project references only `BlackKnights.Client` (which brings Core and Contracts).
 

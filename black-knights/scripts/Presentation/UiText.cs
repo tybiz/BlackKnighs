@@ -1,0 +1,52 @@
+using BlackKnights.Core;
+using BlackKnights.Core.Cards;
+
+namespace BlackKnights.Game.Presentation;
+
+/// <summary>Texts shown for library values (later the place for translations).</summary>
+public static class UiText
+{
+    public static string Rank(Rank rank) => rank switch
+    {
+        Core.Cards.Rank.Ace => "A",
+        Core.Cards.Rank.Jack => "J",
+        Core.Cards.Rank.Queen => "Q",
+        Core.Cards.Rank.King => "K",
+        _ => ((int)rank).ToString(),
+    };
+
+    /// <summary>Possible values of a card, e.g. "1/11".</summary>
+    public static string Values(IReadOnlyList<int> values) => string.Join("/", values);
+
+    public static string Rejection(RejectionReason reason) => reason switch
+    {
+        RejectionReason.OnCooldown => "On cooldown",
+        RejectionReason.OnGlobalCooldown => "Too fast",
+        RejectionReason.HandFull => "Hand is full",
+        RejectionReason.DeckEmpty => "Deck is empty",
+        RejectionReason.CardNotInHand => "Card is not in your hand",
+        RejectionReason.AlreadyPassed => "You already passed",
+        RejectionReason.NotInRound => "Wait for the next round",
+        RejectionReason.MatchFinished => "The match is over",
+        RejectionReason.OpponentPassed => "Opponent has passed",
+        RejectionReason.InvalidTarget => "Can't use that now",
+        RejectionReason.UnknownSkill => "Unknown skill",
+        _ => reason.ToString(),
+    };
+
+    public static string EndReason(MatchEndReason reason) => reason switch
+    {
+        MatchEndReason.HpDepleted => "Out of health",
+        MatchEndReason.OutOfCards => "Out of cards",
+        MatchEndReason.MaxRounds => "Round limit",
+        MatchEndReason.Forfeit => "Forfeit",
+        _ => reason.ToString(),
+    };
+
+    public static string Outcome(MatchOutcome? outcome) => outcome switch
+    {
+        MatchOutcome.Win => "VICTORY",
+        MatchOutcome.Loss => "DEFEAT",
+        _ => "DRAW",
+    };
+}

@@ -1,0 +1,9 @@
+[gd_scene format=3 uid="uid://bc8sub0pwfb5c"]
+
+[node name="replay_controls" type="Control" unique_id=1415439435]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2

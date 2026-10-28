@@ -1,0 +1,12 @@
+[gd_scene format=3 uid="uid://cvbgaw4jlt4iy"]
+
+[ext_resource type="Script" uid="uid://dnnydk6gvdmnt" path="res://scenes/select/CharacterSelect.cs" id="1_h00ua"]
+
+[node name="character_select" type="ColorRect" unique_id=1303055751]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 1)
+script = ExtResource("1_h00ua")
