@@ -1,5 +1,8 @@
 [gd_scene format=3 uid="uid://cu7522kga1emg"]
 
+[ext_resource type="Script" path="res://scenes/match/components/Pile.cs" id="1_script"]
+
 [node name="pile" type="Control" unique_id=429894036]
 layout_mode = 3
 anchors_preset = 0
+script = ExtResource("1_script")

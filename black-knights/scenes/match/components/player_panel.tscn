@@ -1,3 +1,6 @@
 [gd_scene format=3 uid="uid://dn3hpqm5562vb"]
 
+[ext_resource type="Script" path="res://scenes/match/components/PlayerPanel.cs" id="1_script"]
+
 [node name="player_panel" type="PanelContainer" unique_id=1609964189]
+script = ExtResource("1_script")

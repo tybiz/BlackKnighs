@@ -1,3 +1,6 @@
 [gd_scene format=3 uid="uid://vljtvccrvfrs"]
 
+[ext_resource type="Script" path="res://scenes/match/components/Card.cs" id="1_script"]
+
 [node name="card" type="TextureRect" unique_id=123706210]
+script = ExtResource("1_script")

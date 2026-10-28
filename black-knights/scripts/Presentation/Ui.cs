@@ -62,7 +62,7 @@ public static class Ui
     public static VBoxContainer CenteredColumn(Control parent, int separation = 6)
     {
         var center = new CenterContainer { MouseFilter = Control.MouseFilterEnum.Ignore };
-        center.SetAnchorsPreset(Control.LayoutPreset.FullRect);
+        center.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
         parent.AddChild(center);
         var column = new VBoxContainer();
         column.AddThemeConstantOverride("separation", separation);
