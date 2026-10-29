@@ -3,10 +3,17 @@
   "name": "Ace Knight",
   "maxHp": 25,
   "handLimit": 4,
+  "deck": {
+    "suitShares": { "Clubs": 100, "Diamonds": 100, "Hearts": 100, "Spades": 100 }
+  },
   "passives": [
     {
       "effect": "AceValues",
       "params": { "values": [ 1, 2, 10, 11 ] }
+    },
+    {
+      "effect": "ExtraValue",
+      "params": { "ranks": [ "Ten", "Jack", "Queen", "King" ], "value": 9 }
     }
   ]
 }

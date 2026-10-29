@@ -19,6 +19,9 @@ public sealed class PlayerState
     public KnightDefinition Knight { get; }
     public int Hp { get; internal set; }
 
+    /// <summary>Absorbs damage before HP; gained and broken by suit effects, kept between rounds.</summary>
+    public int Armor { get; internal set; }
+
     /// <summary>The top of the deck is the last element.</summary>
     public List<Card> Deck { get; } = [];
     public List<Card> Hand { get; } = [];

@@ -4,7 +4,7 @@
   "maxHp": 30,
   "handLimit": 4,
   "deck": {
-    "suits": [ "Diamonds" ],
+    "suitShares": { "Diamonds": 100, "Spades": 50 },
     "copies": 2
   },
   "skills": [
@@ -12,8 +12,8 @@
       "id": "merge",
       "name": "Merge",
       "effect": "MergeCards",
-      "cooldown": { "scope": "Time", "ms": 4000 },
-      "params": { "requiredSuit": "Diamonds" }
+      "cardTargets": 2,
+      "cooldown": { "scope": "Time", "ms": 4000 }
     }
   ]
 }

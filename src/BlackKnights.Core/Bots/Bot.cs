@@ -100,7 +100,7 @@ public sealed class Bot
             Command? command = definition.Effect switch
             {
                 "PeekOpponentTable" when WantsPeek(view, definition) => new UseSkillCommand(definition.Id),
-                "MergeCards" when !anyCardFits && MergePair(view, definition) is { } pair => new UseSkillCommand(definition.Id, pair),
+                "MergeCards" when !anyCardFits && MergePair(view) is { } pair => new UseSkillCommand(definition.Id, pair),
                 _ => null,
             };
             if (command is not null && Roll(Definition.SkillPercent)) return command;
@@ -114,18 +114,12 @@ public sealed class Bot
         return opponent.TableCount > opponent.RevealedTable.Count && !(skill.BlockedByOpponentPass && opponent.ShowsPassed);
     }
 
-    /// <summary>With a full hand, merges the two lowest cards of the required suit to free a slot.</summary>
-    static IReadOnlyList<CardId>? MergePair(MatchView view, SkillDefinition skill)
+    /// <summary>With a full hand, merges the two lowest cards to free a slot.</summary>
+    static IReadOnlyList<CardId>? MergePair(MatchView view)
     {
         if (view.You.Hand.Count < view.You.HandLimit) return null;
 
-        Suit? requiredSuit = skill.Params.ValueKind == System.Text.Json.JsonValueKind.Object
-                             && skill.Params.TryGetProperty("requiredSuit", out var suit)
-                             && Enum.TryParse<Suit>(suit.GetString(), ignoreCase: true, out var parsed)
-            ? parsed
-            : null;
         var candidates = view.You.Hand
-            .Where(c => requiredSuit is null || c.Suit == requiredSuit)
             .OrderBy(c => c.Values.Min())
             .Take(2)
             .ToArray();

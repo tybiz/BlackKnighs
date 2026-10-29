@@ -37,7 +37,6 @@ public partial class App : Node
 	public override void _EnterTree()
 	{
 		Instance = this;
-		ThemeDB.FallbackFontSize = 10;
 		// Numbers like "1.4s" look the same on every system locale.
 		System.Globalization.CultureInfo.CurrentCulture = System.Globalization.CultureInfo.InvariantCulture;
 	}

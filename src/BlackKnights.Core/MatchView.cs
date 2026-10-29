@@ -2,15 +2,18 @@ using BlackKnights.Core.Cards;
 
 namespace BlackKnights.Core;
 
-public sealed record CardView(CardId Id, Suit Suit, Rank? Rank, IReadOnlyList<int> Values);
+/// <summary><see cref="Suits"/> holds every suit of a merged card; <see cref="Suit"/> is the first one.</summary>
+public sealed record CardView(CardId Id, Suit Suit, Rank? Rank, IReadOnlyList<int> Values, IReadOnlyList<Suit> Suits);
 
-public sealed record SkillView(string Id, string? Name, int ReadyTick, bool UsedThisRound, bool UsedThisMatch, bool IsReady);
+/// <param name="CardTargets">Hand cards to pick before the skill is used (0: none).</param>
+public sealed record SkillView(string Id, string? Name, int ReadyTick, bool UsedThisRound, bool UsedThisMatch, bool IsReady, int CardTargets);
 
 public sealed record SelfView(
     int Index,
     string KnightId,
     int Hp,
     int MaxHp,
+    int Armor,
     int HandLimit,
     IReadOnlyList<CardView> Hand,
     IReadOnlyList<CardView> Table,
@@ -35,6 +38,7 @@ public sealed record PublicPlayerView(
     string KnightId,
     int Hp,
     int MaxHp,
+    int Armor,
     int HandCount,
     int TableCount,
     IReadOnlyList<CardView> RevealedTable,
@@ -46,6 +50,7 @@ public sealed record PublicPlayerView(
         player.Knight.Id,
         player.Hp,
         player.Knight.MaxHp,
+        player.Armor,
         player.Hand.Count,
         player.Table.Count,
         includeRevealed
@@ -79,6 +84,7 @@ public sealed record MatchView(
             self.Knight.Id,
             self.Hp,
             self.Knight.MaxHp,
+            self.Armor,
             self.Knight.HandLimit,
             Views(self.Hand),
             Views(self.Table),
@@ -91,7 +97,7 @@ public sealed record MatchView(
             self.DrawReadyTick,
             self.DiscardReadyTick,
             self.PlayReadyTick,
-            self.Skills.Select(s => new SkillView(s.Definition.Id, s.Definition.Name, s.ReadyTick, s.UsedThisRound, s.UsedThisMatch, s.IsReady(state.Tick))).ToArray());
+            self.Skills.Select(s => new SkillView(s.Definition.Id, s.Definition.Name, s.ReadyTick, s.UsedThisRound, s.UsedThisMatch, s.IsReady(state.Tick), s.Definition.CardTargets)).ToArray());
 
         return new MatchView(state.Tick, state.Rules.TickRate, state.Round, state.Phase, state.PhaseEndTick, state.Target,
             you, PublicPlayerView.Create(state, opponent, includeRevealed: true), state.Result);
@@ -126,5 +132,5 @@ public sealed record ObserverView(
 internal static class CardViews
 {
     public static CardView Create(MatchState state, PlayerState owner, Card card) =>
-        new(card.Id, card.Suit, card.Rank, state.CardValues(owner, card));
+        new(card.Id, card.Suit, card.Rank, state.CardValues(owner, card), card.Suits);
 }

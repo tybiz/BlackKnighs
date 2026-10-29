@@ -25,22 +25,27 @@ public sealed class CardIdJsonConverter : JsonConverter<CardId>
 
 /// <summary>
 /// Immutable card instance. <see cref="Rank"/> is null for synthesized cards (e.g. merged ones),
-/// whose value comes only from <see cref="BaseValues"/>.
+/// whose value comes only from <see cref="BaseValues"/>. A merged card carries the suits of all
+/// cards it was made from, and each of them applies its suit effect.
 /// </summary>
 public sealed class Card
 {
-    public Card(CardId id, Suit suit, Rank? rank, IReadOnlyList<int> baseValues)
+    public Card(CardId id, IReadOnlyList<Suit> suits, Rank? rank, IReadOnlyList<int> baseValues)
     {
         if (baseValues.Count == 0)
             throw new ArgumentException("A card needs at least one value.", nameof(baseValues));
+        if (suits.Count == 0)
+            throw new ArgumentException("A card needs at least one suit.", nameof(suits));
         Id = id;
-        Suit = suit;
+        Suits = suits;
         Rank = rank;
         BaseValues = baseValues;
     }
 
     public CardId Id { get; }
-    public Suit Suit { get; }
+    /// <summary>Main suit: the only one for regular cards, the first one for merged cards.</summary>
+    public Suit Suit => Suits[0];
+    public IReadOnlyList<Suit> Suits { get; }
     public Rank? Rank { get; }
     public IReadOnlyList<int> BaseValues { get; }
 
@@ -51,5 +56,5 @@ public sealed class Card
         _ => [(int)rank],
     };
 
-    public override string ToString() => Rank is { } r ? $"{r} of {Suit} {Id}" : $"[{string.Join('/', BaseValues)}] {Suit} {Id}";
+    public override string ToString() => Rank is { } r ? $"{r} of {Suit} {Id}" : $"[{string.Join('/', BaseValues)}] {string.Join('+', Suits)} {Id}";
 }

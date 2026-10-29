@@ -43,6 +43,17 @@ public class ContentTests
     }
 
     [Fact]
+    public void Skills_declare_how_many_cards_they_target()
+    {
+        var merge = TestData.Knight("diamond").Skills.Single(s => s.Id == "merge");
+        var peek = TestData.Knight("spyglass").Skills.Single(s => s.Id == "peek");
+
+        Assert.Equal(2, merge.CardTargets);
+        Assert.Equal(0, peek.CardTargets);
+        Assert.Equal(2, TestData.NewMatch("diamond").ViewFor(0).You.Skills.Single().CardTargets);
+    }
+
+    [Fact]
     public void Unknown_property_is_rejected()
     {
         const string json = """{ "id": "x", "name": "X", "maxHp": 10, "maxHP2": 5 }""";

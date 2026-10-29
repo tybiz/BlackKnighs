@@ -13,8 +13,9 @@ public sealed class EffectRegistry
     {
         var registry = new EffectRegistry();
         registry.RegisterPassive("AceValues", p => new AceValuesPassive(p));
+        registry.RegisterPassive("ExtraValue", p => new ExtraValuePassive(p));
         registry.RegisterSkill("PeekOpponentTable", _ => new PeekOpponentTableSkill());
-        registry.RegisterSkill("MergeCards", p => new MergeCardsSkill(p));
+        registry.RegisterSkill("MergeCards", _ => new MergeCardsSkill());
         return registry;
     }
 
@@ -45,6 +46,24 @@ public sealed class EffectRegistry
 
 internal static class EffectParams
 {
+    public static int RequiredInt(JsonElement p, string name) =>
+        p.ValueKind == JsonValueKind.Object && p.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.Number
+            ? value.GetInt32()
+            : throw new InvalidDataException($"Missing int param '{name}'.");
+
+    public static TEnum[] RequiredEnumArray<TEnum>(JsonElement p, string name) where TEnum : struct, Enum
+    {
+        if (p.ValueKind != JsonValueKind.Object || !p.TryGetProperty(name, out var value) || value.ValueKind != JsonValueKind.Array)
+            throw new InvalidDataException($"Missing {typeof(TEnum).Name} array param '{name}'.");
+        var result = value.EnumerateArray()
+            .Select(e => Enum.TryParse<TEnum>(e.GetString(), ignoreCase: true, out var parsed)
+                ? parsed
+                : throw new InvalidDataException($"Invalid {typeof(TEnum).Name} '{e}' in param '{name}'."))
+            .ToArray();
+        if (result.Length == 0) throw new InvalidDataException($"Param '{name}' must not be empty.");
+        return result;
+    }
+
     public static int[] RequiredIntArray(JsonElement p, string name)
     {
         if (p.ValueKind != JsonValueKind.Object || !p.TryGetProperty(name, out var value) || value.ValueKind != JsonValueKind.Array)

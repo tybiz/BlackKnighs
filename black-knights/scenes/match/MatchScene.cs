@@ -11,385 +11,402 @@ namespace BlackKnights.Game.Scenes.Match;
 
 /// <summary>
 /// The table for any <see cref="IGameSession"/> (local now; online and replay use the same scene).
-/// Only renders the session's view and events and turns clicks into commands — no game rules here.
+/// Layout lives in match.tscn; this script fills it from the session's view and events and turns
+/// input into commands — no game rules here.
 /// </summary>
+/// <remarks>
+/// Input: choose an action first (button or key), then its cards (click or 1–4). Actions without cards
+/// run right away. Esc or right click cancels a chosen action; Esc without one opens the menu.
+/// </remarks>
 public partial class MatchScene : Control
 {
-    static readonly PackedScene CardScene = GD.Load<PackedScene>(Card.ScenePath);
-    static readonly PackedScene PanelScene = GD.Load<PackedScene>("res://scenes/match/components/player_panel.tscn");
-    static readonly PackedScene PileScene = GD.Load<PackedScene>("res://scenes/match/components/pile.tscn");
-    static readonly PackedScene TimerScene = GD.Load<PackedScene>("res://scenes/match/components/round_timer.tscn");
-    static readonly PackedScene HandScene = GD.Load<PackedScene>("res://scenes/match/components/hand.tscn");
-    static readonly PackedScene TableRowScene = GD.Load<PackedScene>("res://scenes/match/components/table_row.tscn");
-    static readonly PackedScene PauseScene = GD.Load<PackedScene>("res://scenes/match/pause_menu.tscn");
-    static readonly PackedScene ResultScene = GD.Load<PackedScene>("res://scenes/match/match_result.tscn");
+	static readonly PackedScene CardScene = GD.Load<PackedScene>(Card.ScenePath);
+	static readonly Key[] SkillKeys = [Key.A, Key.S, Key.F, Key.G];
+	static readonly Key[] CardKeys = [Key.Key1, Key.Key2, Key.Key3, Key.Key4, Key.Key5, Key.Key6, Key.Key7, Key.Key8, Key.Key9];
 
-    IGameSession _session = null!;
-    readonly List<int> _selected = [];
-    readonly Dictionary<string, Button> _skillButtons = [];
+	/// <summary>An action waiting for its cards.</summary>
+	sealed record PendingAction(string Name, int Cards, Func<IReadOnlyList<CardId>, Command> Build, Button Button);
 
-    PlayerPanel _me = null!, _opponent = null!;
-    HBoxContainer _myHand = null!, _myTable = null!, _opponentHand = null!, _opponentTable = null!, _skillBar = null!;
-    Label _myTotal = null!, _opponentTotal = null!, _info = null!, _banner = null!, _toast = null!;
-    RoundTimer _timer = null!;
-    Pile _deck = null!, _discard = null!;
-    Button _draw = null!, _play = null!, _discardButton = null!, _pass = null!;
-    PauseMenu _pause = null!;
-    MatchResult _result = null!;
-    Tween? _toastTween;
+	IGameSession _session = null!;
+	PendingAction? _pending;
+	readonly List<int> _picked = [];
+	readonly List<(SkillView Skill, Button Button)> _skillButtons = [];
+	Tween? _toastTween;
 
-    int Me => _session.YourIndex;
-    int Opponent => 1 - _session.YourIndex;
+	PlayerPanel _me = null!, _opponent = null!;
+	HBoxContainer _myHand = null!, _myTable = null!, _opponentHand = null!, _opponentTable = null!;
+	VBoxContainer _skills = null!;
+	Label _myTotal = null!, _opponentTotal = null!, _info = null!, _banner = null!, _prompt = null!, _toast = null!;
+	RoundTimer _timer = null!;
+	Pile _deck = null!, _discard = null!;
+	Button _draw = null!, _play = null!, _discardButton = null!, _pass = null!;
+	PauseMenu _pause = null!;
+	MatchResult _result = null!;
 
-    public override void _Ready()
-    {
-        if (App.Instance.Session is not { } session)
-        {
-            App.Instance.GoTo(ScenePaths.MainMenu);
-            return;
-        }
-        _session = session;
-        SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
-        BuildLayout();
+	int Me => _session.YourIndex;
+	int Opponent => 1 - _session.YourIndex;
 
-        _session.ViewChanged += Render;
-        _session.EventsReceived += OnEvents;
-        _session.CommandRejected += (_, reason) => Toast(UiText.Rejection(reason));
-        _session.Ended += OnEnded;
-    }
+	public override void _Ready()
+	{
+		if (App.Instance.Session is not { } session)
+		{
+			App.Instance.GoTo(ScenePaths.MainMenu);
+			return;
+		}
+		_session = session;
+		FindNodes();
+		ConnectInput();
 
-    public override void _Process(double delta)
-    {
-        if (_session is null) return;
-        _session.Update(TimeSpan.FromSeconds(delta));
-        UpdateClocks();
-    }
+		_session.ViewChanged += Render;
+		_session.EventsReceived += OnEvents;
+		_session.CommandRejected += (_, reason) => Toast(UiText.Rejection(reason));
+		_session.Ended += OnEnded;
+	}
 
-    public override void _UnhandledInput(InputEvent input)
-    {
-        if (_session is null || input is not InputEventKey { Pressed: true, Echo: false } key) return;
-        switch (key.Keycode)
-        {
-            case Key.Escape: SetPaused(!_pause.Visible); break;
-            case Key.D: Send(new DrawCommand()); break;
-            case Key.Space: Send(new PassCommand()); break;
-            default: return;
-        }
-        GetViewport().SetInputAsHandled();
-    }
+	public override void _Process(double delta)
+	{
+		if (_session is null) return;
+		_session.Update(TimeSpan.FromSeconds(delta));
+		UpdateClocks();
+	}
 
-    // ---- Rendering ----
+	public override void _Input(InputEvent input)
+	{
+		// Before the GUI: the table's controls would swallow the click otherwise.
+		if (_pending is not null && input is InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Right })
+		{
+			CancelAction();
+			GetViewport().SetInputAsHandled();
+		}
+	}
 
-    void Render(MatchView view)
-    {
-        var content = App.Instance.Content;
-        string KnightName(int index) => content.Character(_session.Players[index].KnightId).Name;
+	public override void _UnhandledInput(InputEvent input)
+	{
+		if (_session is null || _result.Visible) return;
+		if (input is not InputEventKey { Pressed: true, Echo: false } key) return;
 
-        _opponent.Display(_session.Players[Opponent].Name, KnightName(Opponent), view.Opponent.Hp, view.Opponent.MaxHp,
-            view.Opponent.ShowsPassed ? "PASSED" : "");
-        _me.Display(_session.Players[Me].Name, KnightName(Me), view.You.Hp, view.You.MaxHp, view.You.HasPassed ? "PASSED" : "");
+		if (key.Keycode == Key.Escape)
+		{
+			if (_pending is not null) CancelAction();
+			else SetPaused(!_pause.Visible);
+		}
+		else if (_pause.Visible)
+		{
+			return;
+		}
+		else if (key.Keycode == Key.Q) Activate(_draw);
+		else if (key.Keycode == Key.W) Activate(_play);
+		else if (key.Keycode == Key.E) Activate(_discardButton);
+		else if (key.Keycode == Key.R) Activate(_pass);
+		else if (Array.IndexOf(SkillKeys, key.Keycode) is var skill and >= 0 && skill < _skillButtons.Count)
+			Activate(_skillButtons[skill].Button);
+		else if (Array.IndexOf(CardKeys, key.Keycode) is var card and >= 0)
+			PickHandCard(card);
+		else return;
 
-        Ui.Clear(_opponentHand);
-        for (var i = 0; i < view.Opponent.HandCount; i++)
-            AddCard(_opponentHand, null, compact: true);
+		GetViewport().SetInputAsHandled();
+	}
 
-        Ui.Clear(_opponentTable);
-        foreach (var revealed in view.Opponent.RevealedTable)
-            AddCard(_opponentTable, revealed).Revealed = true;
-        for (var i = view.Opponent.RevealedTable.Count; i < view.Opponent.TableCount; i++)
-            AddCard(_opponentTable, null);
-        _opponentTotal.Text = view.Opponent.TableCount > 0 ? "?" : "";
+	void FindNodes()
+	{
+		_opponent = GetNode<PlayerPanel>("%OpponentPanel");
+		_me = GetNode<PlayerPanel>("%MyPanel");
+		_draw = GetNode<Button>("%Draw");
+		_play = GetNode<Button>("%Play");
+		_discardButton = GetNode<Button>("%Discard");
+		_pass = GetNode<Button>("%Pass");
+		_skills = GetNode<VBoxContainer>("%Skills");
+		_opponentHand = GetNode<HBoxContainer>("%OpponentHand");
+		_opponentTable = GetNode<HBoxContainer>("%OpponentTable");
+		_banner = GetNode<Label>("%Banner");
+		_myTable = GetNode<HBoxContainer>("%MyTable");
+		_prompt = GetNode<Label>("%Prompt");
+		_myHand = GetNode<HBoxContainer>("%MyHand");
+		_timer = GetNode<RoundTimer>("%RoundTimer");
+		_info = GetNode<Label>("%Info");
+		_opponentTotal = GetNode<Label>("%OpponentTotal");
+		_myTotal = GetNode<Label>("%MyTotal");
+		_deck = GetNode<Pile>("%Deck");
+		_discard = GetNode<Pile>("%DiscardPile");
+		_toast = GetNode<Label>("%Toast");
+		_pause = GetNode<PauseMenu>("%PauseMenu");
+		_result = GetNode<MatchResult>("%MatchResult");
+	}
 
-        Ui.Clear(_myTable);
-        foreach (var card in view.You.Table)
-            AddCard(_myTable, card);
-        var bust = view.You.TableSum > view.Target;
-        _myTotal.Text = view.You.Table.Count > 0 ? $"{view.You.TableSum}{(bust ? " BUST" : "")}" : "";
-        _myTotal.AddThemeColorOverride("font_color", bust ? Palette.Blood : Palette.Parchment);
+	void ConnectInput()
+	{
+		_draw.Pressed += () => Send(new DrawCommand());
+		_pass.Pressed += () => Send(new PassCommand());
+		// Toggle buttons: pressing starts card picking, pressing again cancels it.
+		_play.Pressed += () => ToggleAction(new PendingAction("Play", 1, cards => new PlayCommand(cards[0]), _play));
+		_discardButton.Pressed += () => ToggleAction(new PendingAction("Discard", 1, cards => new DiscardCommand(cards[0]), _discardButton));
+		GetNode<Button>("%Menu").Pressed += () => SetPaused(true);
 
-        _selected.RemoveAll(id => view.You.Hand.All(c => c.Id.Value != id));
-        Ui.Clear(_myHand);
-        foreach (var card in view.You.Hand)
-        {
-            var node = AddCard(_myHand, card);
-            node.Selected = _selected.Contains(card.Id.Value);
-            node.Clicked += OnHandCardClicked;
-        }
+		_pause.Resume += () => SetPaused(false);
+		_pause.Forfeit += () =>
+		{
+			SetPaused(false);
+			Send(new ForfeitCommand());
+		};
+		_pause.Leave += LeaveToMenu;
+		_result.PlayAgain += () => App.Instance.StartLocalMatch();
+		_result.Leave += LeaveToMenu;
+	}
 
-        _deck.Display(AssetPaths.Deck, view.You.DeckCount, "Deck");
-        _discard.Display(AssetPaths.Discard, view.You.DiscardCount, "Discard");
-        RenderSkills(view);
-    }
+	// ---- Rendering ----
 
-    void RenderSkills(MatchView view)
-    {
-        foreach (var skill in view.You.Skills)
-        {
-            if (_skillButtons.ContainsKey(skill.Id)) continue;
-            var id = skill.Id;
-            var button = Ui.Button(skill.Name ?? skill.Id, () => UseSkill(id));
-            _skillButtons[id] = button;
-            _skillBar.AddChild(button);
-        }
-    }
+	void Render(MatchView view)
+	{
+		var content = App.Instance.Content;
+		string KnightName(int index) => content.Character(_session.Players[index].KnightId).Name;
 
-    /// <summary>Countdowns and button states, every frame (views only arrive on changes).</summary>
-    void UpdateClocks()
-    {
-        if (_session.View is not { } view) return;
-        var you = view.You;
-        var phaseLeft = _session.SecondsUntil(view.PhaseEndTick);
-        _timer.Display(view.Phase switch
-        {
-            MatchPhase.Round => $"Round {view.Round}   {Math.Ceiling(phaseLeft):0}s",
-            MatchPhase.Intermission => $"Next round in {phaseLeft:0.0}s",
-            _ => "Match over",
-        }, view.Phase == MatchPhase.Round && phaseLeft < 5);
+		_opponent.Display(_session.Players[Opponent].Name, KnightName(Opponent), view.Opponent.Hp, view.Opponent.MaxHp, view.Opponent.Armor,
+			view.Opponent.ShowsPassed ? "Passed" : "");
+		_me.Display(_session.Players[Me].Name, KnightName(Me), view.You.Hp, view.You.MaxHp, view.You.Armor, view.You.HasPassed ? "Passed" : "");
 
-        var bonus = App.Instance.Content.Rules.Decay.BonusFor(view.Round);
-        _info.Text = $"Target {view.Target}" + (bonus > 0 ? $"  ·  cards +{bonus}" : "");
+		Ui.Clear(_opponentHand);
+		for (var i = 0; i < view.Opponent.HandCount; i++)
+			AddCard(_opponentHand, null);
 
-        var canAct = view.Phase == MatchPhase.Round && !you.HasPassed && !_session.IsFinished;
-        var lockLeft = _session.SecondsUntil(you.GlobalReadyTick);
-        SetAction(_draw, "Draw", canAct && you.Hand.Count < you.HandLimit && you.DeckCount > 0, Math.Max(lockLeft, _session.SecondsUntil(you.DrawReadyTick)));
-        SetAction(_play, "Play", canAct && _selected.Count > 0, Math.Max(lockLeft, _session.SecondsUntil(you.PlayReadyTick)));
-        SetAction(_discardButton, "Discard", canAct && _selected.Count > 0, Math.Max(lockLeft, _session.SecondsUntil(you.DiscardReadyTick)));
-        SetAction(_pass, "Pass", canAct, 0);
+		Ui.Clear(_opponentTable);
+		foreach (var revealed in view.Opponent.RevealedTable)
+			AddCard(_opponentTable, revealed).Revealed = true;
+		for (var i = view.Opponent.RevealedTable.Count; i < view.Opponent.TableCount; i++)
+			AddCard(_opponentTable, null);
+		_opponentTotal.Text = view.Opponent.TableCount > 0 ? "Opponent ?" : "";
 
-        foreach (var skill in you.Skills)
-        {
-            if (!_skillButtons.TryGetValue(skill.Id, out var button)) continue;
-            var name = skill.Name ?? skill.Id;
-            if (skill.UsedThisRound || skill.UsedThisMatch)
-                SetAction(button, name + " (used)", false, 0);
-            else
-                SetAction(button, name, canAct, Math.Max(lockLeft, _session.SecondsUntil(skill.ReadyTick)));
-        }
-    }
+		Ui.Clear(_myTable);
+		foreach (var card in view.You.Table)
+			AddCard(_myTable, card);
+		var bust = view.You.TableSum > view.Target;
+		_myTotal.Text = bust ? $"{view.You.TableSum}!" : $"{view.You.TableSum}";
+		_myTotal.AddThemeColorOverride("font_color", bust ? Palette.Blood : Palette.White);
 
-    static void SetAction(Button button, string name, bool available, double wait)
-    {
-        button.Disabled = !available || wait > 0;
-        button.Text = available && wait > 0 ? $"{name} {wait:0.0}" : name;
-    }
+		_picked.RemoveAll(id => view.You.Hand.All(c => c.Id.Value != id));
+		Ui.Clear(_myHand);
+		for (var i = 0; i < view.You.Hand.Count; i++)
+		{
+			var node = AddCard(_myHand, view.You.Hand[i]);
+			node.KeyHint = i < CardKeys.Length ? $"{i + 1}" : null;
+			node.Clicked += (cardId, _) => PickCard(cardId);
+		}
+		RefreshPicking();
 
-    // ---- Input → commands ----
+		_deck.Display(AssetPaths.Deck, view.You.DeckCount, "Deck");
+		_discard.Display(AssetPaths.Discard, view.You.DiscardCount, "Discard");
+		AddSkillButtons(view);
+	}
 
-    void Send(Command command)
-    {
-        if (!_session.CanSendCommands || _pause.Visible) return;
-        _session.Send(command);
-    }
+	/// <summary>Skills differ per knight, so their buttons are the one thing created at runtime.</summary>
+	void AddSkillButtons(MatchView view)
+	{
+		foreach (var skill in view.You.Skills)
+		{
+			if (_skillButtons.Any(s => s.Skill.Id == skill.Id)) continue;
+			var key = _skillButtons.Count < SkillKeys.Length ? SkillKeys[_skillButtons.Count].ToString() : "";
+			var button = new Button
+			{
+				Text = skill.Name ?? skill.Id,
+				FocusMode = FocusModeEnum.None,
+				Alignment = HorizontalAlignment.Left,
+				ToggleMode = skill.CardTargets > 0,
+			};
+			var keyLabel = new Label { Text = key, HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Center };
+			keyLabel.AddThemeColorOverride("font_color", Palette.Stone);
+			keyLabel.SetAnchorsAndOffsetsPreset(LayoutPreset.RightWide);
+			keyLabel.OffsetLeft = -22;
+			keyLabel.OffsetRight = -4;
+			button.AddChild(keyLabel);
 
-    void OnHandCardClicked(int cardId, bool doubleClick)
-    {
-        if (doubleClick)
-        {
-            _selected.Clear();
-            Send(new PlayCommand(new CardId(cardId)));
-            return;
-        }
-        if (!_selected.Remove(cardId)) _selected.Add(cardId);
-        foreach (var node in _myHand.GetChildren().OfType<Card>())
-            node.Selected = _selected.Contains(node.CardId);
-    }
+			var id = skill.Id;
+			var name = skill.Name ?? skill.Id;
+			var cards = skill.CardTargets;
+			button.Pressed += () =>
+			{
+				if (cards == 0) Send(new UseSkillCommand(id));
+				else ToggleAction(new PendingAction(name, cards, picked => new UseSkillCommand(id, picked), button));
+			};
+			_skillButtons.Add((skill, button));
+			_skills.AddChild(button);
+		}
+	}
 
-    void PlaySelected()
-    {
-        if (_selected.Count == 0) return;
-        Send(new PlayCommand(new CardId(_selected[0])));
-        _selected.RemoveAt(0);
-    }
+	/// <summary>Countdowns and button states, every frame (views only arrive on changes).</summary>
+	void UpdateClocks()
+	{
+		if (_session.View is not { } view) return;
+		var you = view.You;
+		var phaseLeft = _session.SecondsUntil(view.PhaseEndTick);
+		_timer.Display($"Round {view.Round}", view.Phase switch
+		{
+			MatchPhase.Round => $"{Math.Ceiling(phaseLeft):0}s",
+			MatchPhase.Intermission => $"next {phaseLeft:0.0}s",
+			_ => "",
+		}, view.Phase == MatchPhase.Round && phaseLeft < 5);
 
-    void DiscardSelected()
-    {
-        if (_selected.Count == 0) return;
-        Send(new DiscardCommand(new CardId(_selected[0])));
-        _selected.RemoveAt(0);
-    }
+		var bonus = App.Instance.Content.Rules.Decay.BonusFor(view.Round);
+		_info.Text = $"Target {view.Target}" + (bonus > 0 ? $"\ncards +{bonus}" : "");
 
-    /// <summary>Selected cards go along; skills that don't need cards ignore them.</summary>
-    void UseSkill(string skillId)
-    {
-        Send(new UseSkillCommand(skillId, _selected.Select(id => new CardId(id)).ToArray()));
-        _selected.Clear();
-    }
+		var canAct = view.Phase == MatchPhase.Round && !you.HasPassed && !_session.IsFinished;
+		var lockLeft = _session.SecondsUntil(you.GlobalReadyTick);
+		SetAction(_draw, "Draw", canAct && you.Hand.Count < you.HandLimit && you.DeckCount > 0, Math.Max(lockLeft, _session.SecondsUntil(you.DrawReadyTick)));
+		SetAction(_play, "Play", canAct && you.Hand.Count > 0, Math.Max(lockLeft, _session.SecondsUntil(you.PlayReadyTick)));
+		SetAction(_discardButton, "Discard", canAct && you.Hand.Count > 0, Math.Max(lockLeft, _session.SecondsUntil(you.DiscardReadyTick)));
+		SetAction(_pass, "Pass", canAct, 0);
 
-    // ---- Events ----
+		foreach (var (skill, button) in _skillButtons)
+		{
+			var current = you.Skills.FirstOrDefault(s => s.Id == skill.Id) ?? skill;
+			var name = current.Name ?? current.Id;
+			if (current.UsedThisRound || current.UsedThisMatch)
+				SetAction(button, name + " (used)", false, 0);
+			else
+				SetAction(button, name, canAct && you.Hand.Count >= current.CardTargets, Math.Max(lockLeft, _session.SecondsUntil(current.ReadyTick)));
+		}
 
-    void OnEvents(IReadOnlyList<MatchEvent> events)
-    {
-        foreach (var matchEvent in events)
-        {
-            switch (matchEvent)
-            {
-                case RoundStarted started:
-                    Banner($"Round {started.Round}", Palette.Parchment);
-                    break;
-                case RoundResolved resolved:
-                    var (mine, theirs) = (resolved.Sums[Me], resolved.Sums[Opponent]);
-                    Banner($"You {mine}  vs  {theirs}   ·   you take {resolved.Damage[Me]}, they take {resolved.Damage[Opponent]}",
-                        resolved.Damage[Me] > resolved.Damage[Opponent] ? Palette.Blood : Palette.Gold);
-                    break;
-                case PlayerPassed passed when passed.Player == Opponent:
-                    Toast("Opponent passed");
-                    break;
-            }
-        }
-    }
+		// A chosen action that became impossible (cooldown started elsewhere, round ended) is dropped.
+		if (_pending is not null && _pending.Button.Disabled) CancelAction();
+	}
 
-    void OnEnded(SessionResult result) =>
-        GetTree().CreateTimer(1.2).Timeout += () => _result.Display(result);
+	static void SetAction(Button button, string name, bool available, double wait)
+	{
+		button.Disabled = !available || wait > 0;
+		button.Text = available && wait > 0 ? $"{name} {wait:0.0}" : name;
+	}
 
-    void SetPaused(bool paused)
-    {
-        if (_session.IsFinished) return;
-        _pause.Visible = paused;
-        if (_session is LocalSession local) local.IsPaused = paused;
-    }
+	// ---- Input → commands ----
 
-    void Banner(string text, Color color)
-    {
-        _banner.Text = text;
-        _banner.AddThemeColorOverride("font_color", color);
-    }
+	/// <summary>Same effect as clicking the button: keys go through the button's own state.</summary>
+	void Activate(Button button)
+	{
+		if (!button.Disabled) button.EmitSignal(BaseButton.SignalName.Pressed);
+	}
 
-    void Toast(string text)
-    {
-        _toast.Text = text;
-        _toast.Modulate = Colors.White;
-        _toastTween?.Kill();
-        _toastTween = CreateTween();
-        _toastTween.TweenInterval(1.0);
-        _toastTween.TweenProperty(_toast, "modulate:a", 0f, 0.6);
-    }
+	void Send(Command command)
+	{
+		if (!_session.CanSendCommands || _pause.Visible) return;
+		_session.Send(command);
+	}
 
-    // ---- Layout (code for the demo; can move into match.tscn later) ----
+	void ToggleAction(PendingAction action)
+	{
+		var same = _pending?.Button == action.Button;
+		CancelAction();
+		if (same) return;
+		_pending = action;
+		action.Button.SetPressedNoSignal(true);
+		RefreshPicking();
+	}
 
-    void BuildLayout()
-    {
-        var background = new TextureRect
-        {
-            Texture = Textures.Load(AssetPaths.Table), StretchMode = TextureRect.StretchModeEnum.Scale,
-            ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, MouseFilter = MouseFilterEnum.Ignore,
-        };
-        background.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
-        AddChild(background);
+	void CancelAction()
+	{
+		_pending?.Button.SetPressedNoSignal(false);
+		_pending = null;
+		_picked.Clear();
+		RefreshPicking();
+	}
 
-        var margin = new MarginContainer { MouseFilter = MouseFilterEnum.Ignore };
-        margin.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
-        foreach (var side in new[] { "left", "right", "top", "bottom" })
-            margin.AddThemeConstantOverride($"margin_{side}", 6);
-        AddChild(margin);
+	void PickHandCard(int index)
+	{
+		var hand = _myHand.GetChildren().OfType<Card>().ToArray();
+		if (index < hand.Length) PickCard(hand[index].CardId);
+	}
 
-        var rows = new VBoxContainer();
-        rows.AddThemeConstantOverride("separation", 4);
-        margin.AddChild(rows);
+	void PickCard(int cardId)
+	{
+		if (_pending is not { } action)
+		{
+			Toast("Choose an action first (W play, E discard)");
+			return;
+		}
+		if (!_picked.Remove(cardId)) _picked.Add(cardId);
+		if (_picked.Count < action.Cards)
+		{
+			RefreshPicking();
+			return;
+		}
 
-        // Opponent: panel and hand of backs.
-        var opponentRow = Row(rows);
-        _opponent = PanelScene.Instantiate<PlayerPanel>();
-        opponentRow.AddChild(_opponent);
-        _opponentHand = HandScene.Instantiate<HBoxContainer>();
-        _opponentHand.AddThemeConstantOverride("separation", 2);
-        opponentRow.AddChild(_opponentHand);
+		var command = action.Build(_picked.Select(id => new CardId(id)).ToArray());
+		CancelAction();
+		Send(command);
+	}
 
-        // Opponent's table.
-        var opponentTableRow = Row(rows, center: true, minHeight: 64);
-        _opponentTable = TableRowScene.Instantiate<HBoxContainer>();
-        opponentTableRow.AddChild(_opponentTable);
-        _opponentTotal = Ui.Label("", 14, Palette.Parchment);
-        opponentTableRow.AddChild(_opponentTotal);
+	/// <summary>Shows what is being picked: the prompt and the selection on hand cards.</summary>
+	void RefreshPicking()
+	{
+		foreach (var node in _myHand.GetChildren().OfType<Card>())
+			node.Selected = _picked.Contains(node.CardId);
 
-        // Middle: timer, target/decay, round banner.
-        var middle = Row(rows, center: true);
-        _timer = TimerScene.Instantiate<RoundTimer>();
-        middle.AddChild(_timer);
-        _info = Ui.Label("", 10, Palette.Ash);
-        middle.AddChild(_info);
-        _banner = Ui.Label("", 11, Palette.Parchment, HorizontalAlignment.Center);
-        rows.AddChild(_banner);
+		_prompt.Text = _pending is { } action
+			? $"{action.Name}: pick {(action.Cards == 1 ? "a card" : $"{action.Cards - _picked.Count} more cards")} (1-4)  -  Esc cancels"
+			: "";
+	}
 
-        // Your table.
-        var myTableRow = Row(rows, center: true, minHeight: 64);
-        _myTable = TableRowScene.Instantiate<HBoxContainer>();
-        myTableRow.AddChild(_myTable);
-        _myTotal = Ui.Label("", 14, Palette.Parchment);
-        myTableRow.AddChild(_myTotal);
+	// ---- Events ----
 
-        // Your hand and piles.
-        var handRow = Row(rows, minHeight: 82);
-        _myHand = HandScene.Instantiate<HBoxContainer>();
-        _myHand.AddThemeConstantOverride("separation", 4);
-        _myHand.SizeFlagsHorizontal = SizeFlags.ExpandFill;
-        _myHand.Alignment = BoxContainer.AlignmentMode.Center;
-        handRow.AddChild(_myHand);
-        _deck = PileScene.Instantiate<Pile>();
-        handRow.AddChild(_deck);
-        _discard = PileScene.Instantiate<Pile>();
-        handRow.AddChild(_discard);
+	void OnEvents(IReadOnlyList<MatchEvent> events)
+	{
+		foreach (var matchEvent in events)
+		{
+			switch (matchEvent)
+			{
+				case RoundStarted started:
+					Banner($"Round {started.Round}", Palette.White);
+					break;
+				case RoundResolved resolved:
+					var (mine, theirs) = (resolved.Sums[Me], resolved.Sums[Opponent]);
+					Banner($"You {mine} vs {theirs}  -  you take {resolved.Damage[Me]}, they take {resolved.Damage[Opponent]}",
+						resolved.Damage[Me] > resolved.Damage[Opponent] ? Palette.Blood : Palette.Gold);
+					break;
+				case PlayerPassed passed when passed.Player == Opponent:
+					Toast("Opponent passed");
+					break;
+			}
+		}
+	}
 
-        // Your panel and actions.
-        var actions = Row(rows);
-        actions.AddThemeConstantOverride("separation", 4);
-        _me = PanelScene.Instantiate<PlayerPanel>();
-        actions.AddChild(_me);
-        _draw = Ui.Button("Draw", () => Send(new DrawCommand()));
-        _play = Ui.Button("Play", PlaySelected);
-        _discardButton = Ui.Button("Discard", DiscardSelected);
-        _pass = Ui.Button("Pass", () => Send(new PassCommand()));
-        foreach (var button in new[] { _draw, _play, _discardButton, _pass })
-            actions.AddChild(button);
-        _skillBar = new HBoxContainer();
-        _skillBar.AddThemeConstantOverride("separation", 4);
-        actions.AddChild(_skillBar);
-        actions.AddChild(new Control { SizeFlagsHorizontal = SizeFlags.ExpandFill });
-        actions.AddChild(Ui.Button("Menu", () => SetPaused(true)));
+	void OnEnded(SessionResult result)
+	{
+		CancelAction();
+		GetTree().CreateTimer(1.2).Timeout += () => _result.Display(result);
+	}
 
-        _toast = Ui.Label("", 11, Palette.Ember, HorizontalAlignment.Center);
-        _toast.SetAnchorsAndOffsetsPreset(LayoutPreset.Center);
-        _toast.Position = new Vector2(220, 170);
-        _toast.Size = new Vector2(200, 16);
-        AddChild(_toast);
+	void SetPaused(bool paused)
+	{
+		if (_session.IsFinished) return;
+		_pause.Visible = paused;
+		if (paused) _pause.FocusFirst();
+		if (_session is LocalSession local) local.IsPaused = paused;
+	}
 
-        _pause = PauseScene.Instantiate<PauseMenu>();
-        AddChild(_pause);
-        _pause.Resume += () => SetPaused(false);
-        _pause.Forfeit += () =>
-        {
-            SetPaused(false);
-            Send(new ForfeitCommand());
-        };
-        _pause.Leave += LeaveToMenu;
+	void Banner(string text, Color color)
+	{
+		_banner.Text = text;
+		_banner.AddThemeColorOverride("font_color", color);
+	}
 
-        _result = ResultScene.Instantiate<MatchResult>();
-        AddChild(_result);
-        _result.PlayAgain += () => App.Instance.StartLocalMatch();
-        _result.Leave += LeaveToMenu;
-    }
+	void Toast(string text)
+	{
+		_toast.Text = text;
+		_toast.Modulate = Colors.White;
+		_toastTween?.Kill();
+		_toastTween = CreateTween();
+		_toastTween.TweenInterval(1.0);
+		_toastTween.TweenProperty(_toast, "modulate:a", 0f, 0.6);
+	}
 
-    static HBoxContainer Row(Container parent, bool center = false, int minHeight = 0)
-    {
-        var row = new HBoxContainer { CustomMinimumSize = new Vector2(0, minHeight) };
-        if (center) row.Alignment = BoxContainer.AlignmentMode.Center;
-        row.AddThemeConstantOverride("separation", 8);
-        parent.AddChild(row);
-        return row;
-    }
+	Card AddCard(HBoxContainer row, CardView? view)
+	{
+		var card = CardScene.Instantiate<Card>();
+		row.AddChild(card);
+		if (view is null) card.DisplayBack();
+		else card.Display(view);
+		return card;
+	}
 
-    Card AddCard(HBoxContainer row, CardView? view, bool compact = false)
-    {
-        var card = CardScene.Instantiate<Card>();
-        row.AddChild(card);
-        if (view is null) card.DisplayBack();
-        else card.Display(view);
-        if (compact) card.Compact = true;
-        return card;
-    }
-
-    void LeaveToMenu()
-    {
-        App.Instance.EndSession();
-        App.Instance.GoTo(ScenePaths.MainMenu);
-    }
+	void LeaveToMenu()
+	{
+		App.Instance.EndSession();
+		App.Instance.GoTo(ScenePaths.MainMenu);
+	}
 }

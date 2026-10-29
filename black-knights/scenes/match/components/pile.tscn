@@ -1,8 +1,19 @@
 [gd_scene format=3 uid="uid://cu7522kga1emg"]
 
 [ext_resource type="Script" path="res://scenes/match/components/Pile.cs" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/cards/deck.png" id="2_deck"]
 
-[node name="pile" type="Control" unique_id=429894036]
-layout_mode = 3
-anchors_preset = 0
+[node name="pile" type="VBoxContainer"]
+theme_override_constants/separation = 2
 script = ExtResource("1_script")
+
+[node name="Image" type="TextureRect" parent="."]
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+texture = ExtResource("2_deck")
+
+[node name="Count" type="Label" parent="."]
+layout_mode = 2
+text = "Deck 0"
+horizontal_alignment = 1

@@ -16,4 +16,6 @@ public static class Textures
         }
         return texture;
     }
+
+    public static Font? LoadFont(string path) => ResourceLoader.Exists(path) ? GD.Load<Font>(path) : null;
 }

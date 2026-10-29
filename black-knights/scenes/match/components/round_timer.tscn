@@ -1,12 +1,21 @@
 [gd_scene format=3 uid="uid://btp5asm6bj8on"]
 
 [ext_resource type="Script" path="res://scenes/match/components/RoundTimer.cs" id="1_script"]
+[ext_resource type="FontFile" path="res://assets/fonts/Jacquard_12/Jacquard12-Regular.ttf" id="2_title"]
 
-[node name="round_timer" type="Control" unique_id=521034202]
-layout_mode = 3
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
+[node name="round_timer" type="VBoxContainer"]
+theme_override_constants/separation = 0
 script = ExtResource("1_script")
+
+[node name="Round" type="Label" parent="."]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("2_title")
+theme_override_font_sizes/font_size = 24
+text = "Round 1"
+horizontal_alignment = 1
+
+[node name="Time" type="Label" parent="."]
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+text = "25s"
+horizontal_alignment = 1

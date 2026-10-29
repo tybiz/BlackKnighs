@@ -45,8 +45,8 @@ public static class UiText
 
     public static string Outcome(MatchOutcome? outcome) => outcome switch
     {
-        MatchOutcome.Win => "VICTORY",
-        MatchOutcome.Loss => "DEFEAT",
-        _ => "DRAW",
+        MatchOutcome.Win => "Victory",
+        MatchOutcome.Loss => "Defeat",
+        _ => "Draw",
     };
 }

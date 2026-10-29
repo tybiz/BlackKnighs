@@ -1,8 +1,290 @@
 [gd_scene format=3 uid="uid://smm8j41excw4"]
 
 [ext_resource type="Script" uid="uid://dysthejbt8gno" path="res://scenes/match/MatchScene.cs" id="1_yqfj7"]
+[ext_resource type="PackedScene" path="res://scenes/match/components/player_panel.tscn" id="2_panel"]
+[ext_resource type="PackedScene" path="res://scenes/match/components/hand.tscn" id="3_hand"]
+[ext_resource type="PackedScene" path="res://scenes/match/components/table_row.tscn" id="4_table"]
+[ext_resource type="PackedScene" path="res://scenes/match/components/round_timer.tscn" id="5_timer"]
+[ext_resource type="PackedScene" path="res://scenes/match/components/pile.tscn" id="6_pile"]
+[ext_resource type="PackedScene" path="res://scenes/match/pause_menu.tscn" id="7_pause"]
+[ext_resource type="PackedScene" path="res://scenes/match/match_result.tscn" id="8_result"]
 
-[node name="match" type="Control" unique_id=2069992904]
-layout_mode = 3
-anchors_preset = 0
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_yqfj7"]
+content_margin_left = 2.0
+content_margin_top = 2.0
+content_margin_right = 2.0
+content_margin_bottom = 2.0
+bg_color = Color(0, 0, 0, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 1, 1, 1)
+
+[node name="match" type="PanelContainer"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_yqfj7")
 script = ExtResource("1_yqfj7")
+
+[node name="Columns" type="HBoxContainer" parent="."]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Left" type="VBoxContainer" parent="Columns"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 4
+
+[node name="OpponentPanel" parent="Columns/Left" instance=ExtResource("2_panel")]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="TopSpacer" type="Control" parent="Columns/Left"]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+
+[node name="Actions" type="VBoxContainer" parent="Columns/Left"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Draw" type="Button" parent="Columns/Left/Actions"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+text = "Draw"
+alignment = 0
+
+[node name="Key" type="Label" parent="Columns/Left/Actions/Draw"]
+layout_mode = 1
+anchors_preset = 11
+anchor_left = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -22.0
+offset_right = -4.0
+grow_horizontal = 0
+grow_vertical = 2
+theme_override_colors/font_color = Color(0.419608, 0.419608, 0.45098, 1)
+text = "Q"
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="Play" type="Button" parent="Columns/Left/Actions"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+toggle_mode = true
+text = "Play"
+alignment = 0
+
+[node name="Key" type="Label" parent="Columns/Left/Actions/Play"]
+layout_mode = 1
+anchors_preset = 11
+anchor_left = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -22.0
+offset_right = -4.0
+grow_horizontal = 0
+grow_vertical = 2
+theme_override_colors/font_color = Color(0.419608, 0.419608, 0.45098, 1)
+text = "W"
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="Discard" type="Button" parent="Columns/Left/Actions"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+toggle_mode = true
+text = "Discard"
+alignment = 0
+
+[node name="Key" type="Label" parent="Columns/Left/Actions/Discard"]
+layout_mode = 1
+anchors_preset = 11
+anchor_left = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -22.0
+offset_right = -4.0
+grow_horizontal = 0
+grow_vertical = 2
+theme_override_colors/font_color = Color(0.419608, 0.419608, 0.45098, 1)
+text = "E"
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="Pass" type="Button" parent="Columns/Left/Actions"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+text = "Pass"
+alignment = 0
+
+[node name="Key" type="Label" parent="Columns/Left/Actions/Pass"]
+layout_mode = 1
+anchors_preset = 11
+anchor_left = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -22.0
+offset_right = -4.0
+grow_horizontal = 0
+grow_vertical = 2
+theme_override_colors/font_color = Color(0.419608, 0.419608, 0.45098, 1)
+text = "R"
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="Skills" type="VBoxContainer" parent="Columns/Left/Actions"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="BottomSpacer" type="Control" parent="Columns/Left"]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+
+[node name="MyPanel" parent="Columns/Left" instance=ExtResource("2_panel")]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="Table" type="VBoxContainer" parent="Columns"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 3.0
+theme_override_constants/separation = 4
+
+[node name="OpponentHand" parent="Columns/Table" instance=ExtResource("3_hand")]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 64)
+layout_mode = 2
+
+[node name="OpponentTable" parent="Columns/Table" instance=ExtResource("4_table")]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="Banner" type="Label" parent="Columns/Table"]
+unique_name_in_owner = true
+layout_mode = 2
+horizontal_alignment = 1
+
+[node name="MyTable" parent="Columns/Table" instance=ExtResource("4_table")]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="Prompt" type="Label" parent="Columns/Table"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.85098, 0.705882, 0.290196, 1)
+horizontal_alignment = 1
+
+[node name="MyHand" parent="Columns/Table" instance=ExtResource("3_hand")]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 64)
+layout_mode = 2
+
+[node name="Right" type="VBoxContainer" parent="Columns"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 4
+
+[node name="RoundTimer" parent="Columns/Right" instance=ExtResource("5_timer")]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="Info" type="Label" parent="Columns/Right"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.662745, 0.662745, 0.690196, 1)
+text = "Target 21"
+horizontal_alignment = 1
+
+[node name="TopSpacer" type="Control" parent="Columns/Right"]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+
+[node name="OpponentTotal" type="Label" parent="Columns/Right"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.662745, 0.662745, 0.690196, 1)
+text = "Opponent ?"
+horizontal_alignment = 1
+
+[node name="SumCaption" type="Label" parent="Columns/Right"]
+layout_mode = 2
+text = "Your sum"
+horizontal_alignment = 1
+
+[node name="MyTotal" type="Label" parent="Columns/Right"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 32
+text = "0"
+horizontal_alignment = 1
+
+[node name="BottomSpacer" type="Control" parent="Columns/Right"]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+
+[node name="Piles" type="HBoxContainer" parent="Columns/Right"]
+layout_mode = 2
+theme_override_constants/separation = 4
+alignment = 1
+
+[node name="Deck" parent="Columns/Right/Piles" instance=ExtResource("6_pile")]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="DiscardPile" parent="Columns/Right/Piles" instance=ExtResource("6_pile")]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="Menu" type="Button" parent="Columns/Right"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+text = "Menu"
+alignment = 0
+
+[node name="Key" type="Label" parent="Columns/Right/Menu"]
+layout_mode = 1
+anchors_preset = 11
+anchor_left = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -22.0
+offset_right = -4.0
+grow_horizontal = 0
+grow_vertical = 2
+theme_override_colors/font_color = Color(0.419608, 0.419608, 0.45098, 1)
+text = "Esc"
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="Toast" type="Label" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+theme_override_colors/font_color = Color(0.909804, 0.537255, 0.168627, 1)
+horizontal_alignment = 1
+
+[node name="PauseMenu" parent="." instance=ExtResource("7_pause")]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="MatchResult" parent="." instance=ExtResource("8_result")]
+unique_name_in_owner = true
+layout_mode = 2

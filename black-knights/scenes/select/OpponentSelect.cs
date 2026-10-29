@@ -4,22 +4,22 @@ using Godot;
 
 namespace BlackKnights.Game.Scenes.Select;
 
+/// <summary>Layout in opponent_select.tscn; one entry per bot from content.</summary>
 public partial class OpponentSelect : ColorRect
 {
 	public override void _Ready()
 	{
 		var content = App.Instance.Content;
-		var column = Ui.CenteredColumn(this);
-		column.AddChild(Ui.Label("Choose your opponent", 16, Palette.Parchment, HorizontalAlignment.Center));
+		var list = GetNode<VBoxContainer>("%List");
 		foreach (var bot in content.Bots.OrderBy(b => content.CharacterOf(b).MaxHp))
 		{
-			var character = content.CharacterOf(bot);
-			column.AddChild(Ui.Button($"{bot.Name}  ·  {character.MaxHp} HP", () =>
+			list.AddChild(Ui.Button($"{bot.Name}  -  {content.CharacterOf(bot).MaxHp} HP", () =>
 			{
 				App.Instance.BotId = bot.Id;
 				App.Instance.StartLocalMatch();
-			}, 12));
+			}, 16));
 		}
-		column.AddChild(Ui.Button("Back", () => App.Instance.GoTo(ScenePaths.CharacterSelect)));
+		GetNode<Button>("%Back").Pressed += () => App.Instance.GoTo(ScenePaths.CharacterSelect);
+		list.GetChildren().OfType<Button>().FirstOrDefault()?.GrabFocus();
 	}
 }

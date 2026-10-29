@@ -13,7 +13,7 @@ to feel knightly: heraldry, gothic lettering, floral ornaments.
 
 | Colour | Use |
 |---|---|
-| Black, white | Everything by default |
+| Black `#000000`, white `#FFFFFF` | Everything by default |
 | 1–2 greys | Table, panels, details, dithering |
 | Red | Hearts, diamonds, health |
 | Diamond blue | Merged cards of the Diamond Knight |

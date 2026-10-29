@@ -28,8 +28,8 @@ public class MatchLogSerializerTests
         var log = MatchLogSerializer.Deserialize(MatchLogSerializer.Serialize(m.Log));
 
         var ace = log.Setup.Knights[0];
-        Assert.Equal([1, 2, 10, 11], ace.Passives.Single().Params.GetProperty("values").EnumerateArray().Select(e => e.GetInt32()));
-        Assert.Equal("Diamonds", log.Setup.Knights[1].Skills.Single().Params.GetProperty("requiredSuit").GetString());
+        Assert.Equal([1, 2, 10, 11], ace.Passives.Single(p => p.Effect == "AceValues").Params.GetProperty("values").EnumerateArray().Select(e => e.GetInt32()));
+        Assert.Equal(2, log.Setup.Knights[1].Skills.Single().CardTargets);
     }
 
     [Theory]

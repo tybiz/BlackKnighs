@@ -14,9 +14,9 @@ public class MatchFlowTests
         Assert.Equal(MatchPhase.Round, m.State.Phase);
         Assert.Equal(200, m.State.PhaseEndTick);
         Assert.All(m.State.Players, p => Assert.Equal(2, p.Hand.Count));
-        Assert.Equal(50, m.State.Players[0].Deck.Count);
-        Assert.Equal(24, m.State.Players[1].Deck.Count);
-        Assert.All(m.State.Players[1].Hand, c => Assert.Equal(Suit.Diamonds, c.Suit));
+        Assert.Equal(30 - 2, m.State.Players[0].Deck.Count);
+        Assert.Equal(40 - 2, m.State.Players[1].Deck.Count);
+        Assert.All(m.State.Players[1].Hand, c => Assert.Contains(c.Suit, new[] { Suit.Diamonds, Suit.Spades }));
     }
 
     [Fact]

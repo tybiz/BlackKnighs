@@ -214,18 +214,42 @@ public sealed class Match
         var sums = new[] { State.TableSum(a), State.TableSum(b) };
         var (damageA, damageB) = DamageCalculator.Compute(sums[0], sums[1], State.Target, DamageStats.From(a.Knight), DamageStats.From(b.Knight));
 
+        // Suit effects of every card on both tables, all at once: armor changes first, then
+        // damage (absorbed by armor), then healing.
+        var effects = new[] { SuitTotals(a), SuitTotals(b) };
+        var armor = new[]
+        {
+            Math.Max(0, a.Armor + effects[0].Armor - effects[1].BreakArmor),
+            Math.Max(0, b.Armor + effects[1].Armor - effects[0].BreakArmor),
+        };
+        var damage = new[]
+        {
+            damageA + ScaleTaken(effects[1].Damage, a),
+            damageB + ScaleTaken(effects[0].Damage, b),
+        };
+        int HpAfter(int i) => Math.Min(State.Players[i].Knight.MaxHp,
+            State.Players[i].Hp - Math.Max(0, damage[i] - armor[i]) + effects[i].Heal);
+
         // Overshoot damage lands first: if both would die, the bigger overshooter dies and the
         // other takes nothing, so busting hard can't buy a draw. Equal overshoot stays a draw.
-        if (a.Hp <= damageA && b.Hp <= damageB)
+        if (HpAfter(0) <= 0 && HpAfter(1) <= 0)
         {
             var overshootA = Math.Max(0, sums[0] - State.Target);
             var overshootB = Math.Max(0, sums[1] - State.Target);
-            if (overshootA > overshootB) damageB = 0;
-            else if (overshootB > overshootA) damageA = 0;
+            if (overshootA > overshootB) damage[1] = 0;
+            else if (overshootB > overshootA) damage[0] = 0;
         }
 
-        a.Hp -= damageA;
-        b.Hp -= damageB;
+        var healed = new int[2];
+        for (var i = 0; i < 2; i++)
+        {
+            var player = State.Players[i];
+            var hp = HpAfter(i);
+            healed[i] = Math.Max(0, hp - (player.Hp - Math.Max(0, damage[i] - armor[i])));
+            player.Armor = Math.Max(0, armor[i] - damage[i]);
+            player.Hp = hp;
+        }
+        var (damageDealtA, damageDealtB) = (damage[0], damage[1]);
 
         foreach (var player in State.Players)
         {
@@ -233,7 +257,7 @@ public sealed class Match
             player.Table.Clear();
             player.RevealedToOpponent.Clear();
         }
-        events.Add(new RoundResolved(State.Tick, State.Round, sums, [damageA, damageB], [a.Hp, b.Hp]));
+        events.Add(new RoundResolved(State.Tick, State.Round, sums, [damageDealtA, damageDealtB], [a.Hp, b.Hp], [a.Armor, b.Armor], healed));
 
         var result = CheckEnd();
         if (result is not null)
@@ -260,6 +284,23 @@ public sealed class Match
         State.Phase = MatchPhase.Finished;
         events.Add(new MatchEnded(State.Tick, result));
     }
+
+    SuitEffect SuitTotals(PlayerState player)
+    {
+        int armor = 0, breakArmor = 0, heal = 0, damage = 0;
+        foreach (var suit in player.Table.SelectMany(card => card.Suits))
+        {
+            if (!State.Rules.SuitEffects.TryGetValue(suit, out var effect)) continue;
+            armor += effect.Armor;
+            breakArmor += effect.BreakArmor;
+            heal += effect.Heal;
+            damage += effect.Damage;
+        }
+        return new SuitEffect { Armor = armor, BreakArmor = breakArmor, Heal = heal, Damage = damage };
+    }
+
+    static int ScaleTaken(int damage, PlayerState target) =>
+        (int)((long)damage * target.Knight.DamageTakenPercent / 100);
 
     MatchResult? CheckEnd()
     {
@@ -294,8 +335,7 @@ public sealed class Match
     {
         var deck = player.Knight.Deck;
         for (var copy = 0; copy < deck.Copies; copy++)
-            foreach (var suit in deck.Suits)
-                foreach (var rank in deck.Ranks)
-                    player.Deck.Add(state.CreateCard(suit, rank));
+            foreach (var (suit, rank) in deck.Cards())
+                player.Deck.Add(state.CreateCard(suit, rank));
     }
 }

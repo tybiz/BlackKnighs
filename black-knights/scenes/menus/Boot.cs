@@ -15,7 +15,7 @@ public partial class Boot : ColorRect
 		}
 		catch (Exception ex)
 		{
-			var error = Ui.Label($"Content failed to load:\n{ex.Message}", 10, Palette.Blood);
+			var error = Ui.Label($"Content failed to load:\n{ex.Message}", 8, Palette.Blood);
 			error.AutowrapMode = TextServer.AutowrapMode.WordSmart;
 			error.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
 			AddChild(error);

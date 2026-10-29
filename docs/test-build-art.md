@@ -21,8 +21,8 @@ Suggested starting values, adjust freely:
 
 | Name | Hex | Use |
 |---|---|---|
-| ink | `#0E0E12` | Black: outlines, text, card backs |
-| parchment | `#F2EEE3` | White: card faces, light UI |
+| black | `#000000` | Outlines, text, card backs |
+| white | `#FFFFFF` | Card frames, light UI |
 | stone | `#6B6B73` | Dark grey: table, shadows on light parts |
 | ash | `#A9A9B0` | Light grey: details, disabled UI |
 | blood | `#B3202A` | Hearts, diamonds, health |
@@ -94,6 +94,7 @@ Ids from `content/knights/*.json` (`spyglass`, `diamond`, `ace`) and `content/en
 | ✱ | `peek.png` | 16×16 | Skill id `peek` (Spyglass Knight). |
 | ✱ | `merge.png` | 16×16 | Skill id `merge` (Diamond Knight). |
 | ✱ | `passive_ace_values.png` | 16×16 | Passive effect `AceValues` (Ace Knight); passives have no id, so the file uses the effect name. |
+| ✱ | `passive_extra_value.png` | 16×16 | Passive effect `ExtraValue` (Ace Knight: tens as 9). |
 
 ### Fonts — `assets/fonts/`
 

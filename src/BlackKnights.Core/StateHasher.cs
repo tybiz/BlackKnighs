@@ -30,6 +30,7 @@ public static class StateHasher
                 w.Write(p.Index);
                 w.Write(p.Knight.Id);
                 w.Write(p.Hp);
+                w.Write(p.Armor);
                 WriteCards(w, p.Deck);
                 WriteCards(w, p.Hand);
                 WriteCards(w, p.Table);
@@ -63,7 +64,8 @@ public static class StateHasher
         foreach (var card in cards)
         {
             w.Write(card.Id.Value);
-            w.Write((int)card.Suit);
+            w.Write(card.Suits.Count);
+            foreach (var suit in card.Suits) w.Write((int)suit);
             w.Write(card.Rank is { } rank ? (int)rank : 0);
             w.Write(card.BaseValues.Count);
             foreach (var value in card.BaseValues) w.Write(value);

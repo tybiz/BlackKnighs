@@ -22,8 +22,8 @@ public static class AssetPaths
 	public const string Deck = $"{Root}/cards/deck.png";
 	public const string Discard = $"{Root}/cards/discard.png";
 
-	public const string UiFont = $"{Root}/fonts/ui.ttf";
-	public const string TitleFont = $"{Root}/fonts/title.ttf";
+	public const string UiFont = $"{Root}/fonts/Tiny5/Tiny5-Regular.ttf";
+	public const string TitleFont = $"{Root}/fonts/Jacquard_12/Jacquard12-Regular.ttf";
 
 	/// <summary>The knight's own card back, or the default one.</summary>
 	public static string CardBackFor(string knightId) => Existing($"{Root}/cards/backs/{knightId}.png") ?? CardBack;

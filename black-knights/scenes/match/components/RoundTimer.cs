@@ -3,19 +3,14 @@ using Godot;
 
 namespace BlackKnights.Game.Scenes.Match.Components;
 
-/// <summary>Round number and time left.</summary>
-public partial class RoundTimer : Control
+/// <summary>Round number and time left (layout in round_timer.tscn).</summary>
+public partial class RoundTimer : VBoxContainer
 {
-    Label _label = null!;
-
-    public override void _Ready()
+    public void Display(string round, string time, bool urgent)
     {
-        CustomMinimumSize = new Vector2(150, 14);
-        _label = Ui.Label("", 11, Palette.Parchment, HorizontalAlignment.Center);
-        _label.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
-        AddChild(_label);
+        GetNode<Label>("Round").Text = round;
+        var timeLabel = GetNode<Label>("Time");
+        timeLabel.Text = time;
+        timeLabel.Modulate = urgent ? Palette.Ember : Colors.White;
     }
-
-    public void Display(string text, bool urgent) =>
-        (_label.Text, _label.Modulate) = (text, urgent ? Palette.Ember : Colors.White);
 }

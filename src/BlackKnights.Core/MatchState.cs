@@ -42,10 +42,10 @@ public sealed class MatchState
 
     public PlayerState Opponent(PlayerState player) => Players[1 - player.Index];
 
-    public Card CreateCard(Suit suit, Rank? rank, IReadOnlyList<int> baseValues) =>
-        new(new CardId(_nextCardId++), suit, rank, baseValues);
+    public Card CreateCard(IReadOnlyList<Suit> suits, Rank? rank, IReadOnlyList<int> baseValues) =>
+        new(new CardId(_nextCardId++), suits, rank, baseValues);
 
-    public Card CreateCard(Suit suit, Rank rank) => CreateCard(suit, rank, Card.StandardValues(rank));
+    public Card CreateCard(Suit suit, Rank rank) => CreateCard([suit], rank, Card.StandardValues(rank));
 
     /// <summary>Current possible values of a card: base values, owner's passives, then decay.</summary>
     public IReadOnlyList<int> CardValues(PlayerState owner, Card card)

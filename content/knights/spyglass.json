@@ -3,6 +3,9 @@
   "name": "Spyglass Knight",
   "maxHp": 30,
   "handLimit": 4,
+  "deck": {
+    "suitShares": { "Spades": 100, "Clubs": 100, "Hearts": 25 }
+  },
   "skills": [
     {
       "id": "peek",

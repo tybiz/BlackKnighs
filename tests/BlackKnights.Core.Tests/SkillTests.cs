@@ -87,7 +87,8 @@ public class SkillTests
     {
         var m = TestData.NewMatch("diamond");
         var player = m.State.Players[0];
-        var cards = player.Hand.Select(c => c.Id).ToArray();
+        player.Hand.Clear();
+        var cards = new[] { m.Add(player.Hand, Suit.Diamonds, Rank.Two).Id, m.Add(player.Hand, Suit.Diamonds, Rank.Three).Id };
 
         Assert.Null(m.Do(0, new UseSkillCommand("merge", cards)));
 
@@ -95,16 +96,36 @@ public class SkillTests
     }
 
     [Fact]
-    public void Merge_rejects_non_diamond_cards()
+    public void Merge_takes_any_two_cards_and_keeps_all_their_suits()
     {
         var m = TestData.NewMatch("diamond");
         var player = m.State.Players[0];
         player.Hand.Clear();
         var five = m.Add(player.Hand, Suit.Diamonds, Rank.Five);
-        var six = m.Add(player.Hand, Suit.Hearts, Rank.Six);
+        var six = m.Add(player.Hand, Suit.Spades, Rank.Six);
 
-        Assert.Equal(RejectionReason.InvalidTarget, m.Do(0, new UseSkillCommand("merge", [five.Id, six.Id])));
-        Assert.Equal(2, player.Hand.Count);
+        Assert.Null(m.Do(0, new UseSkillCommand("merge", [five.Id, six.Id])));
+
+        var merged = Assert.Single(player.Deck, c => c.Rank is null);
+        Assert.Equal([11], merged.BaseValues);
+        Assert.Equal([Suit.Diamonds, Suit.Spades], merged.Suits);
+    }
+
+    [Fact]
+    public void Merging_a_merged_card_adds_up_the_suits()
+    {
+        var m = TestData.NewMatch("diamond");
+        var player = m.State.Players[0];
+        player.Hand.Clear();
+        var merged = m.State.CreateCard([Suit.Diamonds, Suit.Spades], null, [11]);
+        player.Hand.Add(merged);
+        var two = m.Add(player.Hand, Suit.Diamonds, Rank.Two);
+
+        Assert.Null(m.Do(0, new UseSkillCommand("merge", [merged.Id, two.Id])));
+
+        var result = Assert.Single(player.Deck, c => c.Rank is null);
+        Assert.Equal([13], result.BaseValues);
+        Assert.Equal([Suit.Diamonds, Suit.Spades, Suit.Diamonds], result.Suits);
     }
 
     [Fact]
@@ -125,6 +146,32 @@ public class SkillTests
         var ace = m.Add(player.Hand, Suit.Clubs, Rank.Ace);
 
         Assert.Equal([1, 2, 10, 11], m.ViewFor(0).You.Hand.Single(c => c.Id == ace.Id).Values);
+    }
+
+    [Fact]
+    public void Ace_knight_tens_may_count_as_nine()
+    {
+        var m = TestData.NewMatch("ace");
+        var player = m.State.Players[0];
+        var king = m.Add(player.Hand, Suit.Clubs, Rank.King);
+        var five = m.Add(player.Hand, Suit.Clubs, Rank.Five);
+
+        Assert.Equal([9, 10], m.State.CardValues(player, king));
+        Assert.Equal([5], m.State.CardValues(player, five));
+
+        m.SetTable(0, Rank.King, Rank.Queen, Rank.Three); // 23 for others, 9 + 9 + 3 = 21 here
+        Assert.Equal(21, m.State.TableSum(player));
+        m.SetTable(1, Rank.King, Rank.Queen, Rank.Three);
+        Assert.Equal(23, m.State.TableSum(m.State.Players[1]));
+    }
+
+    [Fact]
+    public void Extra_value_needs_valid_params()
+    {
+        var knight = Content.ContentLoader.ParseKnight(
+            """{ "id": "x", "name": "X", "maxHp": 10, "passives": [ { "effect": "ExtraValue", "params": { "ranks": [ "Nope" ], "value": 9 } } ] }""");
+
+        Assert.Throws<InvalidDataException>(() => Effects.EffectRegistry.CreateDefault().Validate(knight));
     }
 
     [Fact]

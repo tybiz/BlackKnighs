@@ -12,6 +12,16 @@ internal sealed class AceValuesPassive(JsonElement p) : PassiveEffect
         card.Rank == Rank.Ace ? _values : values;
 }
 
+/// <summary>Cards of the given ranks may also count as one extra value (Ace Knight: 10, J, Q, K as 9).</summary>
+internal sealed class ExtraValuePassive(JsonElement p) : PassiveEffect
+{
+    readonly Rank[] _ranks = EffectParams.RequiredEnumArray<Rank>(p, "ranks");
+    readonly int _value = EffectParams.RequiredInt(p, "value");
+
+    public override IReadOnlyList<int> ModifyCardValues(Card card, IReadOnlyList<int> values) =>
+        card.Rank is { } rank && _ranks.Contains(rank) && !values.Contains(_value) ? [.. values, _value] : values;
+}
+
 /// <summary>Reveals one random, not yet revealed card from the opponent's table.</summary>
 internal sealed class PeekOpponentTableSkill : SkillEffect
 {
@@ -27,13 +37,11 @@ internal sealed class PeekOpponentTableSkill : SkillEffect
 }
 
 /// <summary>
-/// Combines two hand cards into one whose values are all pairwise sums, and shuffles it into a
-/// random position of the deck.
+/// Combines any two hand cards into one whose values are all pairwise sums and which keeps the
+/// suits (and so the suit effects) of both, and shuffles it into a random position of the deck.
 /// </summary>
-internal sealed class MergeCardsSkill(JsonElement p) : SkillEffect
+internal sealed class MergeCardsSkill : SkillEffect
 {
-    readonly Suit? _requiredSuit = EffectParams.OptionalEnum<Suit>(p, "requiredSuit");
-
     public override RejectionReason? Execute(SkillContext context)
     {
         if (context.Cards.Count != 2 || context.Cards[0] == context.Cards[1])
@@ -43,9 +51,6 @@ internal sealed class MergeCardsSkill(JsonElement p) : SkillEffect
         var first = self.FindInHand(context.Cards[0]);
         var second = self.FindInHand(context.Cards[1]);
         if (first is null || second is null) return RejectionReason.CardNotInHand;
-        if (_requiredSuit is { } suit && (first.Suit != suit || second.Suit != suit))
-            return RejectionReason.InvalidTarget;
-
         var values = first.BaseValues
             .SelectMany(x => second.BaseValues, (x, y) => x + y)
             .Distinct()
@@ -54,7 +59,7 @@ internal sealed class MergeCardsSkill(JsonElement p) : SkillEffect
 
         self.Hand.Remove(first);
         self.Hand.Remove(second);
-        var merged = context.State.CreateCard(first.Suit, null, values);
+        var merged = context.State.CreateCard([.. first.Suits, .. second.Suits], null, values);
         self.Deck.Insert(context.Rng.NextInt(self.Deck.Count + 1), merged);
         return null;
     }

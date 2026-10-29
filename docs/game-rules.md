@@ -23,10 +23,13 @@ in `content/`; balance is tuned in JSON without recompiling.
 
 ## Round
 - Match start: each player draws `initialHandSize` (2) cards into their hand.
-- From round 2, each player draws `cardsPerRound` (1) card at round start; with a full hand the
-  card goes to the discard pile. Empty deck → nothing.
+- From round 2, each player draws `cardsPerRound` (1) card into their hand at round start; with a full
+  hand the card goes to the discard pile. Empty deck → nothing.
 - A round lasts `roundDurationMs` (20–30 s) or until **both players really pass**.
-- Actions: **draw**, **discard** (to the discard pile), **play to table**, **pass**, **skill**.
+- Actions: **draw** (into the hand, up to the hand limit), **discard** (to the discard pile),
+  **play to table**, **pass**, **skill**.
+  - **Discard has a long cooldown (7.5 s)**, so you can't cycle draw → discard to dig through the deck
+    for good cards.
   - Every action except pass has its own cooldown and locks all actions for the animation time
     (`actionLockMs`). An action or skill may have a longer global cooldown (`globalCooldownMs`),
     but most don't.
@@ -58,10 +61,31 @@ Knight multipliers (percent, result rounded down):
 - `damageTakenPercent` – all damage received,
 - `overshootDamagePercent` – damage for the knight's own overshoot.
 
+## Suit effects and armor
+Every card on a player's table counts, also when busting. All effects of both tables apply at once
+when the round resolves (`suitEffects` in the rules):
+
+| suit | per card |
+|---|---|
+| ♦ diamonds | +1 armor for the owner |
+| ♣ clubs | −2 armor for the opponent |
+| ♠ spades | 1 damage to the opponent |
+| ♥ hearts | heals the owner 1 HP (up to max HP) |
+
+A merged card carries the suits of all cards it was made from (e.g. ♦+♠+♦: +2 armor and 1 damage).
+
+Order: armor = max(0, armor + own ♦ − opponent's ♣) → damage (table + ♠, after multipliers) is absorbed
+by armor first → HP = min(max HP, HP − rest + ♥). Armor left over carries to the next round.
+Armor shows as a grey `+N` next to HP and is visible to both players.
+
+## Decks
+`suitShares` sets per suit what share (0–100 %) of its 12 non-ace cards a deck holds; cards are cut from the
+top (K, Q, J, 10…) and the ace always stays. E.g. 50 % = A, 2–7; 25 % = A, 2–4. `copies` repeats the whole deck.
+
 ## Visibility
 | information | owner | opponent |
 |---|---|---|
-| HP, knight, discard pile card count | ✔ | ✔ |
+| HP, armor, knight, discard pile card count | ✔ | ✔ |
 | discard pile contents | ✘ (skills only) | ✘ |
 | hand | ✔ | card count only |
 | table | ✔ (+ total) | card count + cards revealed by skills |
@@ -70,6 +94,6 @@ Knight multipliers (percent, result rounded down):
 | pass | ✔ | visible pass |
 
 ## Knights (MVP)
-- **Spyglass Knight** – standard deck, skill "Peek" (reveals a random card from the opponent's table, once per round, blocked by the opponent's pass).
-- **Diamond Knight** – diamonds-only deck (2 copies), skill "Merge" (combines 2 hand cards into one with the summed value and puts it at a random position in the deck).
-- **Ace Knight** – standard deck, passive: Ace = 1/2/10/11.
+- **Spyglass Knight** – 30 HP, deck ♠ 100 %, ♣ 100 %, ♥ 25 % (30 cards), skill "Peek" (reveals a random card from the opponent's table, once per round, blocked by the opponent's pass).
+- **Diamond Knight** – 30 HP, deck ♦ 100 %, ♠ 50 %, 2 copies (40 cards), skill "Merge" (combines any 2 hand cards into one with every summed value and puts it at a random position in the deck; the merged card keeps the suits of both cards and applies all their effects).
+- **Ace Knight** – 25 HP, full deck (52 cards), passives: Ace = 1/2/10/11; 10, J, Q, K may also count as 9.

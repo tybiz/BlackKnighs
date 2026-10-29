@@ -33,6 +33,7 @@ internal static class TestData
             Play = new ActionTiming { CooldownMs = 1_000 },
         },
         Decay = new DecayRules { StartRound = 4, ValuePerRound = 1 },
+        SuitEffects = [], // suit effects have their own tests; the rest checks plain totals
     };
 
     public static KnightDefinition Knight(string id) => Knights.Value.Single(k => k.Id == id);

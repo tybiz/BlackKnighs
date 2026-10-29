@@ -9,11 +9,17 @@
   "actionLockMs": 400,
   "actions": {
     "draw": { "cooldownMs": 2000 },
-    "discard": { "cooldownMs": 1500 },
+    "discard": { "cooldownMs": 7500 },
     "play": { "cooldownMs": 1500 }
   },
+  "suitEffects": {
+    "Clubs": { "breakArmor": 2 },
+    "Diamonds": { "armor": 1 },
+    "Hearts": { "heal": 1 },
+    "Spades": { "damage": 1 }
+  },
   "decay": {
-    "startRound": 5,
+    "startRound": 6,
     "valuePerRound": 1
   }
 }
