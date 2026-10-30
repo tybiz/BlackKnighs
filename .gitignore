@@ -480,3 +480,6 @@ $RECYCLE.BIN/
 
 # Vim temporary swap files
 *.swp
+
+# Local NuGet feed for the Godot client (scripts/pack-libs.sh)
+/packages/

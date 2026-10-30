@@ -21,8 +21,18 @@ Real-time 1v1 card game based on head-to-head blackjack.
 | `tests/BlackKnights.Server.Tests` | Glicko-2, ranks, matchmaking, match sessions and the game flow through the real handlers |
 | `tests/BlackKnights.Client.Tests` | Client library: sessions, REST client, online play against a running stack |
 | `tests/BlackKnights.Api.IntegrationTests` | SignalR end-to-end tests against a running stack |
-| `black-knights/` | Godot project (presentation only) |
+| `black-knights/` | Godot project (presentation only); uses the libraries as NuGet packages, not source |
+| `scripts/pack-libs.sh` | Packs Core, Contracts and Client into `packages/` for the Godot project |
 | `content/` | Rules and knight definitions (JSON) |
+
+## Build the game
+
+The Godot project consumes the libraries from the local feed in `packages/` (git-ignored). Pack them once
+after cloning and again after every change in `src/` or `content/` (content is embedded in the packages):
+
+```bash
+./scripts/pack-libs.sh
+```
 
 ## Run the backend
 

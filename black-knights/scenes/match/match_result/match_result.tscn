@@ -1,0 +1,60 @@
+[gd_scene format=3 uid="uid://bdr4bctrhn301"]
+
+[ext_resource type="Script" path="res://scenes/match/match_result/MatchResult.cs" id="1_script"]
+[ext_resource type="FontFile" path="res://assets/fonts/Jacquard_12/Jacquard12-Regular.ttf" id="2_title"]
+
+[node name="match_result" type="Control"]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_script")
+
+[node name="Shade" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.85)
+
+[node name="Center" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Column" type="VBoxContainer" parent="Center"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Title" type="Label" parent="Center/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_fonts/font = ExtResource("2_title")
+theme_override_font_sizes/font_size = 36
+text = "Victory"
+horizontal_alignment = 1
+
+[node name="Details" type="Label" parent="Center/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.662745, 0.662745, 0.690196, 1)
+text = "Out of health"
+horizontal_alignment = 1
+
+[node name="PlayAgain" type="Button" parent="Center/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Play again"
+
+[node name="Leave" type="Button" parent="Center/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Main menu"

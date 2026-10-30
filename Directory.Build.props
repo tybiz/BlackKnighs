@@ -3,5 +3,9 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <!-- Only the libraries the game client consumes are packed (see scripts/pack-libs.sh). -->
+    <IsPackable>false</IsPackable>
+    <VersionPrefix>0.1.0</VersionPrefix>
+    <Authors>Black Knights</Authors>
   </PropertyGroup>
 </Project>

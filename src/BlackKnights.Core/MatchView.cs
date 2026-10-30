@@ -72,7 +72,7 @@ public sealed record MatchView(
     PublicPlayerView Opponent,
     MatchResult? Result)
 {
-    public static MatchView Create(MatchState state, int playerIndex)
+    internal static MatchView Create(MatchState state, int playerIndex)
     {
         var self = state.Players[playerIndex];
         var opponent = state.Opponent(self);
@@ -118,7 +118,7 @@ public sealed record ObserverView(
     IReadOnlyList<PublicPlayerView> Players,
     MatchResult? Result)
 {
-    public static ObserverView Create(MatchState state) => new(
+    internal static ObserverView Create(MatchState state) => new(
         state.Tick,
         state.Rules.TickRate,
         state.Round,

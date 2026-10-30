@@ -1,6 +1,6 @@
 namespace BlackKnights.Core.Cards;
 
-public static class SumEvaluator
+internal static class SumEvaluator
 {
     /// <summary>
     /// Picks the best total from cards that may each have several values:

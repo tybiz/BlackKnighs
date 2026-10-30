@@ -4,7 +4,7 @@ using BlackKnights.Core.Content;
 namespace BlackKnights.Core.Effects;
 
 /// <summary>Maps effect names used in knight JSON to their implementations.</summary>
-public sealed class EffectRegistry
+internal sealed class EffectRegistry
 {
     readonly Dictionary<string, Func<JsonElement, PassiveEffect>> _passives = new(StringComparer.Ordinal);
     readonly Dictionary<string, Func<JsonElement, SkillEffect>> _skills = new(StringComparer.Ordinal);

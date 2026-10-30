@@ -69,6 +69,7 @@ Ranks (A, 2–10, J, Q, K) and values like `6/16` are rendered with the UI font,
 | ✱ | `button_disabled.png` | same | ash grey. |
 | ✱ | `panel.png` | 9-slice, margin 6 | Generic framed panel (result screen, tooltips). |
 | ○ | `ornament_corner.png` | 16×16 | Floral corner, mirrored by the game for all four corners. |
+| ✱ | `ornament_vertical.png` | 8 × any height | Vertical ornament between the side columns and the table, tiled vertically (mirrored on the right). Placeholder vine in the repo. |
 | ✱ | `hp_frame.png`, `hp_fill.png` | 96×8 | Health bar frame and red fill (fill is cropped by the game). |
 | ✱ | `cooldown_overlay.png` | 16×16 | Radial fill over action/skill icons (used as `TextureProgressBar` progress). |
 | ✱ | `timer_frame.png` | 48×16 | Frame of the round timer. |
@@ -82,7 +83,7 @@ Ids from `content/knights/*.json` (`spyglass`, `diamond`, `ace`) and `content/en
 
 | | File | Size | Notes |
 |---|---|---|---|
-| ✱ | `portrait.png` | 64×64 | Next to the HP bar and on the result screen. |
+| ✱ | `portrait.png` | 64×64 | Square, above the player panel (both players) and on the result screen. |
 | ✱ | `crest.png` | 32×32 | Coat of arms. Not needed for enemies. |
 | ○ | `idle_strip.png` | 4 × 48×64 | Idle animation, 4 frames. |
 | ○ | `hit_strip.png` | 3 × 48×64 | Taking damage. |

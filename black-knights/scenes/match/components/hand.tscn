@@ -1,5 +1,0 @@
-[gd_scene format=3 uid="uid://dlyy65rews26n"]
-
-[node name="hand" type="HBoxContainer"]
-theme_override_constants/separation = 4
-alignment = 1

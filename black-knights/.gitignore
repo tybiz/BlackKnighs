@@ -2,5 +2,3 @@
 .godot/
 /android/
 
-# Generated from ../content on every build
-/content/

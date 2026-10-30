@@ -7,7 +7,7 @@ namespace BlackKnights.Core;
 /// Hash of the full simulation state from a canonical binary encoding. Used to compare a replay
 /// against the original run and to detect client/server desync.
 /// </summary>
-public static class StateHasher
+internal static class StateHasher
 {
     public static string Compute(MatchState state)
     {

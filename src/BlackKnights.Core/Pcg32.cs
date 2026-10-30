@@ -4,7 +4,7 @@ namespace BlackKnights.Core;
 /// PCG32 (XSH-RR). Deterministic across platforms and runtimes, unlike <see cref="System.Random"/>.
 /// All match randomness goes through the single instance held by <see cref="MatchState"/>.
 /// </summary>
-public sealed class Pcg32
+internal sealed class Pcg32
 {
     const ulong Multiplier = 6364136223846793005UL;
 

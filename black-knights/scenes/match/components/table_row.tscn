@@ -1,6 +1,0 @@
-[gd_scene format=3 uid="uid://dppftdnm2huj6"]
-
-[node name="table_row" type="HBoxContainer"]
-custom_minimum_size = Vector2(0, 64)
-theme_override_constants/separation = 4
-alignment = 1

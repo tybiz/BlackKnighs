@@ -4,7 +4,7 @@ using BlackKnights.Core.Bots;
 
 namespace BlackKnights.Core.Content;
 
-public static class ContentLoader
+internal static class ContentLoader
 {
     public static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web)
     {

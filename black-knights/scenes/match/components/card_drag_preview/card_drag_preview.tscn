@@ -1,0 +1,15 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/match/components/card/card.tscn" id="1_card"]
+
+[node name="card_drag_preview" type="Control"]
+mouse_filter = 2
+modulate = Color(1, 1, 1, 0.85)
+
+[node name="Card" parent="." instance=ExtResource("1_card")]
+layout_mode = 0
+offset_left = -24.0
+offset_top = -32.0
+offset_right = 24.0
+offset_bottom = 32.0
+mouse_filter = 2

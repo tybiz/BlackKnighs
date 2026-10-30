@@ -4,7 +4,7 @@ using BlackKnights.Core.Effects;
 
 namespace BlackKnights.Core;
 
-public sealed class PlayerState
+internal sealed class PlayerState
 {
     internal PlayerState(int index, KnightDefinition knight, IReadOnlyList<PassiveEffect> passives, IReadOnlyList<SkillState> skills)
     {
@@ -51,7 +51,7 @@ public sealed class PlayerState
     public Card? FindInHand(CardId id) => Hand.Find(c => c.Id == id);
 }
 
-public sealed class SkillState
+internal sealed class SkillState
 {
     internal SkillState(SkillDefinition definition, SkillEffect effect)
     {

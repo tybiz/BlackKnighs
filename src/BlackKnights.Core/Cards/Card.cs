@@ -28,7 +28,7 @@ public sealed class CardIdJsonConverter : JsonConverter<CardId>
 /// whose value comes only from <see cref="BaseValues"/>. A merged card carries the suits of all
 /// cards it was made from, and each of them applies its suit effect.
 /// </summary>
-public sealed class Card
+internal sealed class Card
 {
     public Card(CardId id, IReadOnlyList<Suit> suits, Rank? rank, IReadOnlyList<int> baseValues)
     {

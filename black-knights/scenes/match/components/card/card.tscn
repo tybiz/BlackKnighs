@@ -1,0 +1,80 @@
+[gd_scene format=3 uid="uid://vljtvccrvfrs"]
+
+[ext_resource type="Script" path="res://scenes/match/components/card/Card.cs" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/cards/card_back.png" id="2_back"]
+[ext_resource type="Texture2D" path="res://assets/cards/overlay_selected.png" id="3_selected"]
+[ext_resource type="Texture2D" path="res://assets/cards/overlay_revealed.png" id="4_revealed"]
+
+[node name="card" type="TextureRect"]
+custom_minimum_size = Vector2(48, 64)
+size_flags_horizontal = 4
+size_flags_vertical = 4
+texture = ExtResource("2_back")
+expand_mode = 1
+stretch_mode = 2
+script = ExtResource("1_script")
+
+[node name="Selection" type="TextureRect" parent="."]
+visible = false
+layout_mode = 0
+offset_left = -2.0
+offset_top = -2.0
+offset_right = 50.0
+offset_bottom = 66.0
+mouse_filter = 2
+texture = ExtResource("3_selected")
+
+[node name="Rank" type="Label" parent="."]
+layout_mode = 0
+offset_left = 4.0
+offset_right = 32.0
+offset_bottom = 20.0
+theme_override_font_sizes/font_size = 16
+
+[node name="Suit" type="TextureRect" parent="."]
+layout_mode = 0
+offset_left = 35.0
+offset_top = 4.0
+offset_right = 44.0
+offset_bottom = 13.0
+mouse_filter = 2
+
+[node name="MergedSuits" type="HFlowContainer" parent="."]
+visible = false
+layout_mode = 0
+offset_left = 4.0
+offset_top = 16.0
+offset_right = 44.0
+offset_bottom = 46.0
+mouse_filter = 2
+theme_override_constants/h_separation = 1
+theme_override_constants/v_separation = 1
+alignment = 1
+
+[node name="Values" type="Label" parent="."]
+layout_mode = 0
+offset_top = 46.0
+offset_right = 48.0
+offset_bottom = 60.0
+theme_override_colors/font_color = Color(0.662745, 0.662745, 0.690196, 1)
+horizontal_alignment = 1
+
+[node name="Revealed" type="TextureRect" parent="."]
+visible = false
+layout_mode = 0
+offset_left = 36.0
+offset_top = 51.0
+offset_right = 45.0
+offset_bottom = 60.0
+mouse_filter = 2
+texture = ExtResource("4_revealed")
+
+[node name="Key" type="Label" parent="."]
+visible = false
+layout_mode = 0
+offset_left = 4.0
+offset_top = 48.0
+offset_right = 14.0
+offset_bottom = 60.0
+theme_override_colors/font_color = Color(0.85098, 0.705882, 0.290196, 1)
+text = "1"

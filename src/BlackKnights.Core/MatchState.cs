@@ -10,7 +10,7 @@ public enum MatchEndReason { HpDepleted, OutOfCards, MaxRounds, Forfeit }
 /// <summary>Winner is null for a draw.</summary>
 public sealed record MatchResult(int? Winner, MatchEndReason Reason);
 
-public sealed class MatchState
+internal sealed class MatchState
 {
     int _nextCardId = 1;
 

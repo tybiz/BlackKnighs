@@ -1,27 +1,33 @@
 [gd_scene format=3 uid="uid://smm8j41excw4"]
 
-[ext_resource type="Script" uid="uid://dysthejbt8gno" path="res://scenes/match/MatchScene.cs" id="1_yqfj7"]
-[ext_resource type="PackedScene" path="res://scenes/match/components/player_panel.tscn" id="2_panel"]
-[ext_resource type="PackedScene" path="res://scenes/match/components/hand.tscn" id="3_hand"]
-[ext_resource type="PackedScene" path="res://scenes/match/components/table_row.tscn" id="4_table"]
-[ext_resource type="PackedScene" path="res://scenes/match/components/round_timer.tscn" id="5_timer"]
-[ext_resource type="PackedScene" path="res://scenes/match/components/pile.tscn" id="6_pile"]
-[ext_resource type="PackedScene" path="res://scenes/match/pause_menu.tscn" id="7_pause"]
-[ext_resource type="PackedScene" path="res://scenes/match/match_result.tscn" id="8_result"]
+[ext_resource type="Script" uid="uid://dysthejbt8gno" path="res://scenes/match/Match.cs" id="1_yqfj7"]
+[ext_resource type="PackedScene" uid="uid://dn3hpqm5562vb" path="res://scenes/match/components/player_panel/player_panel.tscn" id="2_panel"]
+[ext_resource type="PackedScene" uid="uid://btp5asm6bj8on" path="res://scenes/match/components/round_timer/round_timer.tscn" id="5_timer"]
+[ext_resource type="PackedScene" uid="uid://cu7522kga1emg" path="res://scenes/match/components/pile/pile.tscn" id="6_pile"]
+[ext_resource type="PackedScene" uid="uid://cyauo2sp6l72b" path="res://scenes/match/pause_menu/pause_menu.tscn" id="7_pause"]
+[ext_resource type="PackedScene" uid="uid://bdr4bctrhn301" path="res://scenes/match/match_result/match_result.tscn" id="8_result"]
+[ext_resource type="PackedScene" path="res://scenes/match/components/fan_hand/fan_hand.tscn" id="10_hand"]
+[ext_resource type="PackedScene" path="res://scenes/match/components/table_surface/table_surface.tscn" id="12_surface"]
+[ext_resource type="Texture2D" uid="uid://8s1jakqibky7" path="res://assets/ui/ornament_vertical.png" id="14_ornament"]
+[ext_resource type="PackedScene" path="res://scenes/match/components/portrait/portrait.tscn" id="15_portrait"]
+[ext_resource type="Shader" uid="uid://dgffjsev2hdyh" path="res://scenes/match/components/fan_hand/pixel_minify.gdshader" id="16_minify"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_yqfj7"]
-content_margin_left = 2.0
-content_margin_top = 2.0
-content_margin_right = 2.0
-content_margin_bottom = 2.0
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
 bg_color = Color(0, 0, 0, 1)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
 border_color = Color(1, 1, 1, 1)
 
-[node name="match" type="PanelContainer"]
+[sub_resource type="ShaderMaterial" id="SmallCards"]
+shader = ExtResource("16_minify")
+shader_parameter/samples = 2
+
+[sub_resource type="ViewportTexture" id="ViewportTexture_wvwla"]
+viewport_path = NodePath("Viewport")
+
+[node name="match" type="PanelContainer" unique_id=1286089800]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -30,104 +36,180 @@ grow_vertical = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_yqfj7")
 script = ExtResource("1_yqfj7")
 
-[node name="Columns" type="HBoxContainer" parent="."]
+[node name="Columns" type="HBoxContainer" parent="." unique_id=375053178]
 layout_mode = 2
-theme_override_constants/separation = 6
+theme_override_constants/separation = 0
 
-[node name="Left" type="VBoxContainer" parent="Columns"]
+[node name="OrnamentLeft3" type="TextureRect" parent="Columns" unique_id=1499520929]
+custom_minimum_size = Vector2(8, 0)
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("14_ornament")
+expand_mode = 1
+stretch_mode = 1
+
+[node name="Left" type="VBoxContainer" parent="Columns" unique_id=235611976]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_constants/separation = 4
+theme_override_constants/separation = 2
+alignment = 1
 
-[node name="OpponentPanel" parent="Columns/Left" instance=ExtResource("2_panel")]
-unique_name_in_owner = true
+[node name="top" type="VBoxContainer" parent="Columns/Left" unique_id=502096768]
 layout_mode = 2
 
-[node name="TopSpacer" type="Control" parent="Columns/Left"]
+[node name="OpponentPortrait" parent="Columns/Left/top" unique_id=920191019 instance=ExtResource("15_portrait")]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 93)
+layout_mode = 2
+
+[node name="OpponentPanel" parent="Columns/Left/top" unique_id=1018760918 instance=ExtResource("2_panel")]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 2
+
+[node name="center" type="VBoxContainer" parent="Columns/Left" unique_id=1647137304]
+layout_mode = 2
+size_flags_vertical = 3
+alignment = 2
+
+[node name="Cooldowns" type="VBoxContainer" parent="Columns/Left/center" unique_id=1008878546]
+unique_name_in_owner = true
+clip_contents = true
 layout_mode = 2
 size_flags_vertical = 3
 mouse_filter = 2
+theme_override_constants/separation = 1
+alignment = 2
 
-[node name="Actions" type="VBoxContainer" parent="Columns/Left"]
+[node name="bot" type="VBoxContainer" parent="Columns/Left" unique_id=255184829]
 layout_mode = 2
-theme_override_constants/separation = 4
 
-[node name="Draw" type="Button" parent="Columns/Left/Actions"]
+[node name="MyPortrait" parent="Columns/Left/bot" unique_id=411800356 instance=ExtResource("15_portrait")]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 93)
+layout_mode = 2
+
+[node name="MyPanel" parent="Columns/Left/bot" unique_id=1112210396 instance=ExtResource("2_panel")]
 unique_name_in_owner = true
 layout_mode = 2
-focus_mode = 0
-text = "Draw"
-alignment = 0
 
-[node name="Key" type="Label" parent="Columns/Left/Actions/Draw"]
-layout_mode = 1
-anchors_preset = 11
-anchor_left = 1.0
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = -22.0
-offset_right = -4.0
-grow_horizontal = 0
-grow_vertical = 2
-theme_override_colors/font_color = Color(0.419608, 0.419608, 0.45098, 1)
-text = "Q"
-horizontal_alignment = 2
-vertical_alignment = 1
+[node name="OrnamentLeft" type="TextureRect" parent="Columns" unique_id=2097553217]
+custom_minimum_size = Vector2(8, 0)
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("14_ornament")
+expand_mode = 1
+stretch_mode = 1
 
-[node name="Play" type="Button" parent="Columns/Left/Actions"]
+[node name="Table" type="VBoxContainer" parent="Columns" unique_id=32830783]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 4.5
+theme_override_constants/separation = 2
+
+[node name="OpponentHand" parent="Columns/Table" unique_id=607959261 instance=ExtResource("10_hand")]
 unique_name_in_owner = true
 layout_mode = 2
-focus_mode = 0
-toggle_mode = true
-text = "Play"
-alignment = 0
+CardScale = 0.6
+MaxAngle = 14.0
+Sink = 5.0
+Separation = -8
+Flip = true
+Lift = 0.0
+HoverScale = 1.0
+Margin = 6.0
+CardMaterial = SubResource("SmallCards")
 
-[node name="Key" type="Label" parent="Columns/Left/Actions/Play"]
-layout_mode = 1
-anchors_preset = 11
-anchor_left = 1.0
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = -22.0
-offset_right = -4.0
-grow_horizontal = 0
-grow_vertical = 2
-theme_override_colors/font_color = Color(0.419608, 0.419608, 0.45098, 1)
-text = "W"
-horizontal_alignment = 2
-vertical_alignment = 1
-
-[node name="Discard" type="Button" parent="Columns/Left/Actions"]
+[node name="TableSurface" parent="Columns/Table" unique_id=1393009115 instance=ExtResource("12_surface")]
 unique_name_in_owner = true
 layout_mode = 2
-focus_mode = 0
-toggle_mode = true
-text = "Discard"
-alignment = 0
+size_flags_vertical = 3
+texture = SubResource("ViewportTexture_wvwla")
 
-[node name="Key" type="Label" parent="Columns/Left/Actions/Discard"]
-layout_mode = 1
-anchors_preset = 11
-anchor_left = 1.0
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = -22.0
-offset_right = -4.0
-grow_horizontal = 0
-grow_vertical = 2
-theme_override_colors/font_color = Color(0.419608, 0.419608, 0.45098, 1)
-text = "E"
-horizontal_alignment = 2
-vertical_alignment = 1
+[node name="Prompt" type="Label" parent="Columns/Table" unique_id=459306247]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.85098, 0.705882, 0.290196, 1)
+horizontal_alignment = 1
 
-[node name="Pass" type="Button" parent="Columns/Left/Actions"]
+[node name="MyHand" parent="Columns/Table" unique_id=322492006 instance=ExtResource("10_hand")]
+unique_name_in_owner = true
+layout_mode = 2
+Margin = 8.0
+MaxAngle = 0.0
+Sink = 0.0
+Separation = 4
+
+[node name="OrnamentRight" type="TextureRect" parent="Columns" unique_id=269847406]
+custom_minimum_size = Vector2(8, 0)
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("14_ornament")
+expand_mode = 1
+stretch_mode = 1
+flip_h = true
+
+[node name="Right" type="VBoxContainer" parent="Columns" unique_id=1093909361]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 2
+alignment = 1
+
+[node name="RoundTimer" parent="Columns/Right" unique_id=717306189 instance=ExtResource("5_timer")]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+alignment = 1
+
+[node name="r-ceneter" type="VBoxContainer" parent="Columns/Right" unique_id=324511872]
+layout_mode = 2
+size_flags_vertical = 3
+alignment = 1
+
+[node name="DiscardPile" parent="Columns/Right/r-ceneter" unique_id=151489416 instance=ExtResource("6_pile")]
+unique_name_in_owner = true
+layout_mode = 2
+AcceptsCards = true
+
+[node name="SumCaption" type="Label" parent="Columns/Right/r-ceneter" unique_id=28132681]
+layout_mode = 2
+text = "Your sum"
+horizontal_alignment = 1
+
+[node name="MyTotal" type="Label" parent="Columns/Right/r-ceneter" unique_id=1495494572]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 32
+text = "0"
+horizontal_alignment = 1
+
+[node name="OpponentTotal" type="Label" parent="Columns/Right/r-ceneter" unique_id=1199486582]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.662745, 0.662745, 0.690196, 1)
+text = "Opponent ?"
+horizontal_alignment = 1
+
+[node name="Deck" parent="Columns/Right/r-ceneter" unique_id=291308358 instance=ExtResource("6_pile")]
+unique_name_in_owner = true
+layout_mode = 2
+Clickable = true
+
+[node name="Banner" type="Label" parent="Columns/Right" unique_id=1724113977]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 22)
+layout_mode = 2
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Pass" type="Button" parent="Columns/Right" unique_id=1983027377]
 unique_name_in_owner = true
 layout_mode = 2
 focus_mode = 0
 text = "Pass"
 alignment = 0
 
-[node name="Key" type="Label" parent="Columns/Left/Actions/Pass"]
+[node name="Key" type="Label" parent="Columns/Right/Pass" unique_id=1674121678]
 layout_mode = 1
 anchors_preset = 11
 anchor_left = 1.0
@@ -142,123 +224,14 @@ text = "R"
 horizontal_alignment = 2
 vertical_alignment = 1
 
-[node name="Skills" type="VBoxContainer" parent="Columns/Left/Actions"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_override_constants/separation = 4
-
-[node name="BottomSpacer" type="Control" parent="Columns/Left"]
-layout_mode = 2
-size_flags_vertical = 3
-mouse_filter = 2
-
-[node name="MyPanel" parent="Columns/Left" instance=ExtResource("2_panel")]
-unique_name_in_owner = true
-layout_mode = 2
-
-[node name="Table" type="VBoxContainer" parent="Columns"]
-layout_mode = 2
-size_flags_horizontal = 3
-size_flags_stretch_ratio = 3.0
-theme_override_constants/separation = 4
-
-[node name="OpponentHand" parent="Columns/Table" instance=ExtResource("3_hand")]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 64)
-layout_mode = 2
-
-[node name="OpponentTable" parent="Columns/Table" instance=ExtResource("4_table")]
-unique_name_in_owner = true
-layout_mode = 2
-size_flags_vertical = 3
-
-[node name="Banner" type="Label" parent="Columns/Table"]
-unique_name_in_owner = true
-layout_mode = 2
-horizontal_alignment = 1
-
-[node name="MyTable" parent="Columns/Table" instance=ExtResource("4_table")]
-unique_name_in_owner = true
-layout_mode = 2
-size_flags_vertical = 3
-
-[node name="Prompt" type="Label" parent="Columns/Table"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_override_colors/font_color = Color(0.85098, 0.705882, 0.290196, 1)
-horizontal_alignment = 1
-
-[node name="MyHand" parent="Columns/Table" instance=ExtResource("3_hand")]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 64)
-layout_mode = 2
-
-[node name="Right" type="VBoxContainer" parent="Columns"]
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_constants/separation = 4
-
-[node name="RoundTimer" parent="Columns/Right" instance=ExtResource("5_timer")]
-unique_name_in_owner = true
-layout_mode = 2
-
-[node name="Info" type="Label" parent="Columns/Right"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_override_colors/font_color = Color(0.662745, 0.662745, 0.690196, 1)
-text = "Target 21"
-horizontal_alignment = 1
-
-[node name="TopSpacer" type="Control" parent="Columns/Right"]
-layout_mode = 2
-size_flags_vertical = 3
-mouse_filter = 2
-
-[node name="OpponentTotal" type="Label" parent="Columns/Right"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_override_colors/font_color = Color(0.662745, 0.662745, 0.690196, 1)
-text = "Opponent ?"
-horizontal_alignment = 1
-
-[node name="SumCaption" type="Label" parent="Columns/Right"]
-layout_mode = 2
-text = "Your sum"
-horizontal_alignment = 1
-
-[node name="MyTotal" type="Label" parent="Columns/Right"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_override_font_sizes/font_size = 32
-text = "0"
-horizontal_alignment = 1
-
-[node name="BottomSpacer" type="Control" parent="Columns/Right"]
-layout_mode = 2
-size_flags_vertical = 3
-mouse_filter = 2
-
-[node name="Piles" type="HBoxContainer" parent="Columns/Right"]
-layout_mode = 2
-theme_override_constants/separation = 4
-alignment = 1
-
-[node name="Deck" parent="Columns/Right/Piles" instance=ExtResource("6_pile")]
-unique_name_in_owner = true
-layout_mode = 2
-
-[node name="DiscardPile" parent="Columns/Right/Piles" instance=ExtResource("6_pile")]
-unique_name_in_owner = true
-layout_mode = 2
-
-[node name="Menu" type="Button" parent="Columns/Right"]
+[node name="Menu" type="Button" parent="Columns/Right" unique_id=591587447]
 unique_name_in_owner = true
 layout_mode = 2
 focus_mode = 0
 text = "Menu"
 alignment = 0
 
-[node name="Key" type="Label" parent="Columns/Right/Menu"]
+[node name="Key" type="Label" parent="Columns/Right/Menu" unique_id=1675344702]
 layout_mode = 1
 anchors_preset = 11
 anchor_left = 1.0
@@ -273,18 +246,25 @@ text = "Esc"
 horizontal_alignment = 2
 vertical_alignment = 1
 
-[node name="Toast" type="Label" parent="."]
+[node name="OrnamentLeft2" type="TextureRect" parent="Columns" unique_id=748467335]
+custom_minimum_size = Vector2(8, 0)
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("14_ornament")
+expand_mode = 1
+stretch_mode = 1
+
+[node name="Toast" type="Label" parent="." unique_id=1512912504]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 4
-size_flags_vertical = 4
 theme_override_colors/font_color = Color(0.909804, 0.537255, 0.168627, 1)
 horizontal_alignment = 1
 
-[node name="PauseMenu" parent="." instance=ExtResource("7_pause")]
+[node name="PauseMenu" parent="." unique_id=1857272260 instance=ExtResource("7_pause")]
 unique_name_in_owner = true
 layout_mode = 2
 
-[node name="MatchResult" parent="." instance=ExtResource("8_result")]
+[node name="MatchResult" parent="." unique_id=1035581008 instance=ExtResource("8_result")]
 unique_name_in_owner = true
 layout_mode = 2

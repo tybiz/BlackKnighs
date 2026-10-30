@@ -2,7 +2,7 @@ using BlackKnights.Core.Content;
 
 namespace BlackKnights.Core;
 
-public readonly record struct DamageStats(int DealtPercent, int TakenPercent, int OvershootPercent)
+internal readonly record struct DamageStats(int DealtPercent, int TakenPercent, int OvershootPercent)
 {
     public static readonly DamageStats Neutral = new(100, 100, 100);
 
@@ -10,7 +10,7 @@ public readonly record struct DamageStats(int DealtPercent, int TakenPercent, in
         new(knight.DamageDealtPercent, knight.DamageTakenPercent, knight.OvershootDamagePercent);
 }
 
-public static class DamageCalculator
+internal static class DamageCalculator
 {
     /// <summary>
     /// Round damage for both players. Overshoot hurts its owner (double when only they bust,

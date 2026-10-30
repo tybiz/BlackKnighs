@@ -6,10 +6,10 @@ namespace BlackKnights.Core.Content;
 
 /// <summary>
 /// Where content files come from. Core only knows paths relative to the content root
-/// (<c>rules/default.json</c>, <c>knights/</c>…); the host decides how to read them
-/// (plain files on the server and in tests, Godot's <c>res://</c> in the game).
+/// (<c>rules/default.json</c>, <c>knights/</c>…): embedded in this assembly for game clients,
+/// a directory on disk for the server and tests.
 /// </summary>
-public interface IContentSource
+internal interface IContentSource
 {
     /// <exception cref="FileNotFoundException">The file doesn't exist.</exception>
     string ReadText(string relativePath);
@@ -19,7 +19,7 @@ public interface IContentSource
 }
 
 /// <summary>Reads content from a directory on disk.</summary>
-public sealed class DirectoryContentSource(string root) : IContentSource
+internal sealed class DirectoryContentSource(string root) : IContentSource
 {
     public string Root { get; } = root;
 
@@ -80,7 +80,10 @@ public sealed class ContentCatalog
     /// Loads and validates everything: unknown effects, duplicate ids, bots playing missing characters and
     /// broken JSON all fail here, with the file name in the message.
     /// </summary>
-    public static ContentCatalog Load(IContentSource source, EffectRegistry? registry = null)
+    /// <summary>The content shipped inside this library (the repository's <c>content/</c> at build time).</summary>
+    public static ContentCatalog LoadBuiltIn() => Load(new EmbeddedContentSource());
+
+    internal static ContentCatalog Load(IContentSource source, EffectRegistry? registry = null)
     {
         var rules = Parse(source, RulesPath, ContentLoader.ParseRuleset);
         var knights = LoadDirectory(source, KnightsDirectory, ContentLoader.ParseKnight, k => k.Id);

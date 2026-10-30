@@ -1,0 +1,50 @@
+[gd_scene format=3 uid="uid://bym1nr0esckcx"]
+
+[ext_resource type="Script" path="res://scenes/menus/main_menu/MainMenu.cs" id="1_script"]
+[ext_resource type="FontFile" path="res://assets/fonts/Jacquard_12/Jacquard12-Regular.ttf" id="2_title"]
+
+[node name="MainMenu" type="ColorRect"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 1)
+script = ExtResource("1_script")
+
+[node name="Center" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Column" type="VBoxContainer" parent="Center"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Title" type="Label" parent="Center/Column"]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("2_title")
+theme_override_font_sizes/font_size = 48
+text = "Black Knights"
+horizontal_alignment = 1
+
+[node name="Subtitle" type="Label" parent="Center/Column"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.662745, 0.662745, 0.690196, 1)
+text = "demo"
+horizontal_alignment = 1
+
+[node name="QuickMatch" type="Button" parent="Center/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+text = "Quick match"
+
+[node name="Quit" type="Button" parent="Center/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+text = "Quit"

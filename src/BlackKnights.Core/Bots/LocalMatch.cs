@@ -3,7 +3,7 @@ using BlackKnights.Core.Effects;
 namespace BlackKnights.Core.Bots;
 
 /// <summary>What changed during <see cref="LocalMatch.Advance"/>; <see cref="View"/> is null when nothing visible changed.</summary>
-public sealed record LocalUpdate(MatchView? View, IReadOnlyList<MatchEvent> Events, IReadOnlyList<CommandResult> Rejections, bool JustFinished)
+internal sealed record LocalUpdate(MatchView? View, IReadOnlyList<MatchEvent> Events, IReadOnlyList<CommandResult> Rejections, bool JustFinished)
 {
     public static readonly LocalUpdate None = new(null, [], [], false);
 
@@ -14,7 +14,7 @@ public sealed record LocalUpdate(MatchView? View, IReadOnlyList<MatchEvent> Even
 /// Offline match of the player against a bot, driven by the client's clock (same shapes the server sends:
 /// the player's view, public events, the player's rejected commands). Not thread-safe: use it from one thread.
 /// </summary>
-public sealed class LocalMatch
+internal sealed class LocalMatch
 {
     readonly List<Command> _pending = [];
     readonly long _tickLength;

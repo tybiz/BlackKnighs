@@ -22,4 +22,4 @@ public sealed record RoundResolved(int Tick, int Round, IReadOnlyList<int> Sums,
 
 public sealed record MatchEnded(int Tick, MatchResult Result) : MatchEvent(Tick);
 
-public sealed record StepResult(int Tick, IReadOnlyList<CommandResult> Commands, IReadOnlyList<MatchEvent> Events);
+internal sealed record StepResult(int Tick, IReadOnlyList<CommandResult> Commands, IReadOnlyList<MatchEvent> Events);

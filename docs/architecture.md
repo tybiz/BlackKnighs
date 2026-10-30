@@ -99,14 +99,16 @@ currentSession?.Update(delta);
 |---|---|---|
 | `scenes/` | Presentation | Scenes (`.tscn`) with their scripts next to them, grouped by feature (menus, match, online, campaign…). |
 | `autoload/` | Presentation / glue | Singletons holding library objects (content, session, API connection) and switching scenes. |
-| `scripts/Platform/` | Adapter | Thin glue between Godot APIs and library interfaces, e.g. `GodotContentSource` (implements Core's `IContentSource` with `res://` file access). No game logic. |
 | `scripts/Presentation/` | Presentation | Helpers without a scene, e.g. `AssetPaths` (which art belongs to which content id). |
 | `themes/`, `assets/` | Presentation | UI theme, art, fonts, sound. |
-| `content/` | — | Generated copy of the repository's `content/` (data, not code). |
 
 Godot code uses the `BlackKnights.Game.*` namespaces; the full scene list is in [godot-scenes.md](godot-scenes.md).
 
-The Godot project references only `BlackKnights.Client` (which brings Core and Contracts).
+The Godot project has no reference to `src/`: it installs the `BlackKnights.Client` NuGet package (which
+brings Core and Contracts) from the local feed `packages/`, built by `scripts/pack-libs.sh` (it writes the
+version to build against into `packages/version.props`). It sees only the public API — sessions, views, commands, events,
+cards and content definitions. The engine (`Match`, state, effects, bots, RNG, hashing) is `internal` to
+Core and visible only to Client, the server projects and the tests (`InternalsVisibleTo`).
 
 Rule of thumb for code review: if a Godot script contains a game rule — a number from the rules, a
 damage or total calculation, a check whether a move is legal, an HTTP call — it belongs in a library instead.
@@ -114,12 +116,13 @@ damage or total calculation, a check whether a move is legal, an HTTP call — i
 ## Content as data
 
 Rules, knights, enemies and bots are JSON in `content/`. Core's `ContentCatalog` loads and validates
-them through an `IContentSource`:
+them:
 
-- server and tests: `DirectoryContentSource` (plain files),
-- Godot: `GodotContentSource` (`res://`, works inside exported packages).
+- game clients: `ContentCatalog.LoadBuiltIn()` — the JSON is embedded in the Core assembly at build time,
+  so the Godot project has no content files and re-packing the libraries ships content changes,
+- server and tests: plain files through the internal `DirectoryContentSource`.
 
-Balance changes are data changes; neither the logic nor the presentation needs recompiling.
+Balance changes are data changes; the logic doesn't change, and the presentation needs no edits.
 
 ## Verification
 

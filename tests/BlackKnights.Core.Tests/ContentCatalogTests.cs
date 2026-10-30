@@ -36,6 +36,18 @@ public class ContentCatalogTests
     }
 
     [Fact]
+    public void Built_in_content_matches_the_content_directory()
+    {
+        var builtIn = ContentCatalog.LoadBuiltIn();
+        var files = ContentCatalog.Load(new DirectoryContentSource(TestData.ContentDir));
+
+        Assert.Equal(files.Knights.Select(k => k.Id), builtIn.Knights.Select(k => k.Id));
+        Assert.Equal(files.Bots.Select(b => b.Id), builtIn.Bots.Select(b => b.Id));
+        Assert.Equal(files.Character("goblin").MaxHp, builtIn.Character("goblin").MaxHp);
+        Assert.Equal(files.Rules.SuitEffects.Keys, builtIn.Rules.SuitEffects.Keys);
+    }
+
+    [Fact]
     public void Works_with_any_source_and_optional_folders()
     {
         var files = MinimalFiles();

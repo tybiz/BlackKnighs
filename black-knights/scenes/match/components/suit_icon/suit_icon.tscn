@@ -1,0 +1,4 @@
+[gd_scene format=3]
+
+[node name="suit_icon" type="TextureRect"]
+mouse_filter = 2

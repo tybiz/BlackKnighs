@@ -8,7 +8,7 @@ namespace BlackKnights.Core.Bots;
 /// every tick: it returns at most one command, after a human-like reaction pause. All randomness comes
 /// from its own seeded RNG, and its commands end up in the match log, so bot matches replay exactly.
 /// </summary>
-public sealed class Bot
+internal sealed class Bot
 {
     readonly Pcg32 _rng;
     int _round = -1;

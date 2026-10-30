@@ -7,6 +7,9 @@ public abstract class GameSessionBase : IGameSession
 {
     TimeSpan _sinceView;
 
+    /// <summary>Sessions are created by this library only (local, online, replay).</summary>
+    private protected GameSessionBase() { }
+
     public abstract SessionKind Kind { get; }
     public IReadOnlyList<SessionPlayer> Players { get; protected init; } = [];
     public int YourIndex { get; protected set; }

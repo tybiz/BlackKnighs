@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://c135gpykos8ul"]
+
+[ext_resource type="Script" uid="uid://rwo6p138l3kt" path="res://autoload/app/App.cs" id="1_lcs5v"]
+
+[node name="App" type="Node" unique_id=65918833]
+script = ExtResource("1_lcs5v")

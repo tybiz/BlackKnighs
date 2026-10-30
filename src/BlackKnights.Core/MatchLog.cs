@@ -26,7 +26,7 @@ public sealed class MatchLog
     internal void Add(int tick, PlayerCommand command) => _commands.Add(new LoggedCommand(tick, command));
 }
 
-public static class MatchReplayer
+internal static class MatchReplayer
 {
     /// <summary>Re-runs a log from scratch, up to <paramref name="untilTick"/> (default: the end of the log).</summary>
     public static Match Replay(MatchLog log, EffectRegistry? registry = null, int? untilTick = null)

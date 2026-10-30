@@ -1,0 +1,26 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/match/components/portrait/Portrait.cs" id="1_script"]
+
+[sub_resource type="StyleBoxFlat" id="Frame"]
+content_margin_left = 1.0
+content_margin_top = 1.0
+content_margin_right = 1.0
+content_margin_bottom = 1.0
+bg_color = Color(0, 0, 0, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.419608, 0.419608, 0.45098, 1)
+
+[node name="portrait" type="PanelContainer"]
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Frame")
+script = ExtResource("1_script")
+
+[node name="Image" type="TextureRect" parent="."]
+layout_mode = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5

@@ -8,19 +8,18 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <!-- All game and client logic (sessions, online, replays) comes from here; this project is presentation only. -->
-    <ProjectReference Include="..\src\BlackKnights.Client\BlackKnights.Client.csproj" />
+    <!--
+      All game and client logic (sessions, online, replays) comes from the packaged libraries; this project
+      is presentation only and sees their public API, never the engine inside; game content is embedded in
+      them too. Packages come from ../packages (nuget.config); scripts/pack-libs.sh builds them and writes
+      the version to use into ../packages/version.props.
+    -->
+    <PackageReference Include="BlackKnights.Client" Version="$(BlackKnightsLibVersion)" />
   </ItemGroup>
 
-  <!--
-    ../content is the only source of rules, knights, enemies and bots. It's copied to res://content on
-    every build (the folder is git-ignored), so the editor and exports see the current version.
-  -->
-  <Target Name="CopyGameContent" BeforeTargets="BeforeBuild">
-    <ItemGroup>
-      <GameContent Include="..\content\**\*.json" />
-    </ItemGroup>
-    <RemoveDir Directories="content" />
-    <Copy SourceFiles="@(GameContent)" DestinationFiles="@(GameContent->'content\%(RecursiveDir)%(Filename)%(Extension)')" />
+  <Import Project="../packages/version.props" Condition="Exists('../packages/version.props')" />
+
+  <Target Name="RequirePackedLibraries" BeforeTargets="Restore;CollectPackageReferences" Condition="'$(BlackKnightsLibVersion)' == ''">
+    <Error Text="Game libraries are not packed yet. Run scripts/pack-libs.sh from the repository root." />
   </Target>
 </Project>

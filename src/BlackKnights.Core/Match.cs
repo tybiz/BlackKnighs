@@ -8,7 +8,7 @@ namespace BlackKnights.Core;
 /// Deterministic match simulation. <see cref="Step"/> is the only way to change state: it applies
 /// the commands for the current tick, then advances one tick. Same setup + same log = same hash.
 /// </summary>
-public sealed class Match
+internal sealed class Match
 {
     Match(MatchState state, MatchLog log)
     {

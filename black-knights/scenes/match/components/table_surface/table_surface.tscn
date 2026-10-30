@@ -1,0 +1,41 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/match/components/table_surface/TableSurface.cs" id="1_script"]
+[ext_resource type="Shader" path="res://scenes/match/components/table_surface/table_perspective.gdshader" id="2_shader"]
+[ext_resource type="PackedScene" path="res://scenes/match/components/table_row/table_row.tscn" id="4_row"]
+
+[sub_resource type="ShaderMaterial" id="Perspective"]
+shader = ExtResource("2_shader")
+shader_parameter/far_width = 0.7
+
+[sub_resource type="ViewportTexture" id="TableTexture"]
+resource_local_to_scene = true
+viewport_path = NodePath("Viewport")
+
+[node name="table_surface" type="TextureRect"]
+custom_minimum_size = Vector2(0, 132)
+material = SubResource("Perspective")
+texture = SubResource("TableTexture")
+expand_mode = 1
+script = ExtResource("1_script")
+
+[node name="Viewport" type="SubViewport" parent="."]
+transparent_bg = true
+handle_input_locally = false
+gui_disable_input = true
+size = Vector2i(380, 216)
+
+[node name="Rows" type="VBoxContainer" parent="Viewport"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 2
+alignment = 2
+
+[node name="OpponentTable" parent="Viewport/Rows" instance=ExtResource("4_row")]
+layout_mode = 2
+
+[node name="MyTable" parent="Viewport/Rows" instance=ExtResource("4_row")]
+layout_mode = 2
