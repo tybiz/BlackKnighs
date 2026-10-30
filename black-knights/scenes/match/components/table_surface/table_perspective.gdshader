@@ -10,7 +10,7 @@ shader_type canvas_item;
 // the dark cards always survive, and the result stays a single unblended texel (no blur).
 
 /// Width of the far edge relative to the near (bottom) edge.
-uniform float far_width : hint_range(0.3, 1.0) = 0.7;
+uniform float far_width : hint_range(0.3, 1.0) = 0.86;
 /// Samples per screen pixel along each axis (1 = plain nearest sampling).
 uniform int samples : hint_range(1, 4) = 2;
 /// false = average the samples instead (smoother, but blurry).
