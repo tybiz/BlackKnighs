@@ -1,13 +1,12 @@
 using BlackKnights.Game.Autoload;
-using BlackKnights.Game.Presentation;
 using Godot;
 
 namespace BlackKnights.Game.Scenes.Menus;
 
-/// <summary>Loads content, then opens the main menu. Shows the error if content is broken.</summary>
+/// <summary>Loads content and logs in again with the saved token, then opens the main menu. Shows the error if content is broken.</summary>
 public partial class Boot : ColorRect
 {
-	public override void _Ready()
+	public override async void _Ready()
 	{
 		try
 		{
@@ -15,12 +14,12 @@ public partial class Boot : ColorRect
 		}
 		catch (Exception ex)
 		{
-			var error = Ui.Label($"Content failed to load:\n{ex.Message}", 8, Palette.Blood);
-			error.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-			error.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
-			AddChild(error);
+			var error = GetNode<Label>("%Error");
+			error.Text = $"Content failed to load:\n{ex.Message}";
+			error.Visible = true;
 			return;
 		}
-		GetTree().CreateTimer(0.6).Timeout += () => App.Instance.GoTo(ScenePaths.MainMenu);
+		await Task.WhenAll(App.Instance.RestoreLoginAsync(), Task.Delay(600));
+		App.Instance.GoTo(ScenePaths.MainMenu);
 	}
 }

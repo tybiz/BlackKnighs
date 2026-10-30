@@ -67,11 +67,18 @@ public sealed class ApiClient : IDisposable
     public async Task RestoreAsync(string refreshToken, CancellationToken cancellationToken = default) =>
         SetTokens(await SendAsync<AuthResponse>(HttpMethod.Post, "/auth/refresh", new RefreshTokenRequest(refreshToken), authorized: false, cancellationToken));
 
+    /// <summary>Revokes the refresh token on the server; locally logged out even if that call fails.</summary>
     public async Task LogoutAsync(CancellationToken cancellationToken = default)
     {
-        if (Tokens is { } tokens)
+        if (Tokens is not { } tokens) return;
+        try
+        {
             await SendAsync<object>(HttpMethod.Post, "/auth/logout", new LogoutRequest(tokens.RefreshToken), authorized: false, cancellationToken);
-        SetTokens(null);
+        }
+        finally
+        {
+            SetTokens(null);
+        }
     }
 
     /// <summary>A valid access token, refreshed first if it expires within a minute.</summary>

@@ -6,6 +6,15 @@ namespace BlackKnights.Game.Presentation;
 /// <summary>Texts shown for library values (later the place for translations).</summary>
 public static class UiText
 {
+    /// <summary>What went wrong talking to the server, for an error label.</summary>
+    public static string ServerError(Exception error) => error switch
+    {
+        Client.Online.ApiException api when api.Errors.Count > 0 => string.Join("\n", api.Errors),
+        Client.Online.ApiException api => api.Message,
+        HttpRequestException or TaskCanceledException => "Can't reach the server",
+        _ => error.Message,
+    };
+
     public static string Rank(Rank rank) => rank switch
     {
         Core.Cards.Rank.Ace => "A",
