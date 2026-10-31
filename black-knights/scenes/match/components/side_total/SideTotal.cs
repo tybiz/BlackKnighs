@@ -3,7 +3,7 @@ using Godot;
 
 namespace BlackKnights.Game.Scenes.Match.Components;
 
-/// <summary>One player's table total and how many of each suit is on it (layout in side_total.tscn; suits with none hide).</summary>
+/// <summary>One player's table total and how many of each suit is on it (layout in side_total.tscn). All four suit slots always keep their place; suits with none are just not drawn..</summary>
 public partial class SideTotal : VBoxContainer
 {
     public void Display(string caption, string sum, Color color, IReadOnlyDictionary<Suit, int> suits)
@@ -16,7 +16,7 @@ public partial class SideTotal : VBoxContainer
         {
             var row = GetNode<Control>($"Suits/{suit}");
             var count = suits.GetValueOrDefault(suit);
-            row.Visible = count > 0;
+            row.Modulate = count > 0 ? Colors.White : Colors.Transparent;
             row.GetNode<Label>("Count").Text = $"x{count}";
         }
     }

@@ -42,6 +42,7 @@ texture = ExtResource("2_clubs")
 stretch_mode = 3
 
 [node name="Count" type="Label" parent="Suits/Clubs"]
+custom_minimum_size = Vector2(12, 0)
 layout_mode = 2
 text = "x1"
 
@@ -57,6 +58,7 @@ texture = ExtResource("3_diamonds")
 stretch_mode = 3
 
 [node name="Count" type="Label" parent="Suits/Diamonds"]
+custom_minimum_size = Vector2(12, 0)
 layout_mode = 2
 text = "x1"
 
@@ -72,6 +74,7 @@ texture = ExtResource("4_hearts")
 stretch_mode = 3
 
 [node name="Count" type="Label" parent="Suits/Hearts"]
+custom_minimum_size = Vector2(12, 0)
 layout_mode = 2
 text = "x1"
 
@@ -87,5 +90,6 @@ texture = ExtResource("5_spades")
 stretch_mode = 3
 
 [node name="Count" type="Label" parent="Suits/Spades"]
+custom_minimum_size = Vector2(12, 0)
 layout_mode = 2
 text = "x1"
