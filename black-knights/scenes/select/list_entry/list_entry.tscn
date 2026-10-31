@@ -1,0 +1,20 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/select/list_entry/ListEntry.cs" id="1_script"]
+[ext_resource type="PackedScene" path="res://scenes/ui/simple_button/simple_button.tscn" id="2_simple"]
+
+[node name="list_entry" type="VBoxContainer"]
+theme_override_constants/separation = 2
+script = ExtResource("1_script")
+
+[node name="Button" parent="." instance=ExtResource("2_simple")]
+layout_mode = 2
+focus_mode = 2
+theme_override_font_sizes/font_size = 16
+text = "Name  -  30 HP"
+
+[node name="Description" type="Label" parent="."]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.662745, 0.662745, 0.690196, 1)
+text = "    skill: Peek, hand 4"

@@ -12,7 +12,7 @@ public class ContentTests
 
         Assert.Equal(21, rules.Target);
         Assert.Equal(20, rules.TickRate);
-        Assert.Equal(500, rules.MsToTicks(rules.RoundDurationMs));
+        Assert.Equal(420, rules.MsToTicks(rules.RoundDurationMs));
     }
 
     [Fact]

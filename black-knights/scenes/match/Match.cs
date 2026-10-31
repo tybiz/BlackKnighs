@@ -46,7 +46,11 @@ public partial class Match : Control
 	FanHand _myHand = null!, _opponentHand = null!;
 	TableSurface _tableSurface = null!;
 	VBoxContainer _cooldowns = null!;
-	Label _myTotal = null!, _opponentTotal = null!, _banner = null!, _prompt = null!, _toast = null!;
+	Label _banner = null!, _prompt = null!, _toast = null!;
+	RoundTotals _totals = null!;
+	/// <summary>The last resolved round; its totals stay up until the next round starts.</summary>
+	RoundResolved? _resolved;
+	Button[] _skillButtons = [];
 	RoundTimer _timer = null!;
 	Pile _deck = null!, _discard = null!;
 	Button _pass = null!;
@@ -131,8 +135,8 @@ public partial class Match : Control
 		_prompt = GetNode<Label>("%Prompt");
 		_myHand = GetNode<FanHand>("%MyHand");
 		_timer = GetNode<RoundTimer>("%RoundTimer");
-		_opponentTotal = GetNode<Label>("%OpponentTotal");
-		_myTotal = GetNode<Label>("%MyTotal");
+		_totals = GetNode<RoundTotals>("%RoundTotals");
+		_skillButtons = [GetNode<Button>("%Skill1"), GetNode<Button>("%Skill2")];
 		_deck = GetNode<Pile>("%Deck");
 		_pass = GetNode<Button>("%Pass");
 		_discard = GetNode<Pile>("%DiscardPile");
@@ -145,6 +149,12 @@ public partial class Match : Control
 	{
 		GetNode<Button>("%Menu").Pressed += () => SetPaused(true);
 		_pass.Pressed += () => Send(new PassCommand());
+		for (var i = 0; i < _skillButtons.Length; i++)
+		{
+			var slot = i;
+			_skillButtons[i].Pressed += () => UseSkill(slot);
+		}
+		_tableSurface.OpponentCardClicked += UseOpponentTableSkill;
 
 		_deck.Pressed += () => Send(new DrawCommand());
 		_tableSurface.CardDropped += cardId => Send(new PlayCommand(new CardId(cardId)));
@@ -174,19 +184,19 @@ public partial class Match : Control
 
 		SyncOpponentHand(view.Opponent.HandCount);
 
-		Ui.Clear(_opponentTable);
+		// Tables only empty when a round resolves: the cards leave with an animation instead of vanishing.
+		if (view.You.Table.Count == 0 && view.Opponent.TableCount == 0) _tableSurface.SweepAway();
+		Presentation.Ui.Clear(_opponentTable);
 		foreach (var revealed in view.Opponent.RevealedTable)
 			AddCard(_opponentTable, revealed).Revealed = true;
 		for (var i = view.Opponent.RevealedTable.Count; i < view.Opponent.TableCount; i++)
 			AddCard(_opponentTable, null);
-		_opponentTotal.Text = view.Opponent.TableCount > 0 ? "Opponent ?" : "";
 
-		Ui.Clear(_myTable);
+		Presentation.Ui.Clear(_myTable);
 		foreach (var card in view.You.Table)
 			AddCard(_myTable, card);
-		var bust = view.You.TableSum > view.Target;
-		_myTotal.Text = bust ? $"{view.You.TableSum}!" : $"{view.You.TableSum}";
-		_myTotal.AddThemeColorOverride("font_color", bust ? Palette.Blood : Palette.White);
+		if (_resolved is null) _totals.ShowRound(view);
+		ShowSkills(view.You.Skills);
 
 		_picked.RemoveAll(id => view.You.Hand.All(c => c.Id.Value != id));
 		SyncMyHand(view);
@@ -255,15 +265,13 @@ public partial class Match : Control
 		var you = view.You;
 		var phaseLeft = _session.SecondsUntil(view.PhaseEndTick);
 		var bonus = App.Instance.Content.Rules.Decay.BonusFor(view.Round);
-		_timer.Display($"Round {view.Round}" + (bonus > 0 ? $"  +{bonus}" : ""), view.Phase switch
-		{
-			MatchPhase.Round => $"{Math.Ceiling(phaseLeft):0}s",
-			MatchPhase.Intermission => $"next {phaseLeft:0.0}s",
-			_ => "",
-		}, view.Phase == MatchPhase.Round && phaseLeft < 5);
+		_timer.Display($"Round {view.Round}" + (bonus > 0 ? $"  +{bonus}" : ""), view.Phase, phaseLeft);
 
 		UpdateCooldownTiles(you);
-		_pass.Disabled = view.Phase != MatchPhase.Round || you.HasPassed || _session.IsFinished;
+		var canAct = view.Phase == MatchPhase.Round && !you.HasPassed && !_session.IsFinished;
+		_pass.Disabled = !canAct;
+		for (var i = 0; i < _skillButtons.Length && i < you.Skills.Count; i++)
+			_skillButtons[i].Disabled = !canAct || !you.Skills[i].IsReady;
 
 		// A chosen action waits for cards only while the player can still act.
 		if (_pending is not null && (view.Phase != MatchPhase.Round || you.HasPassed || _session.IsFinished)) CancelAction();
@@ -317,6 +325,24 @@ public partial class Match : Control
 		var skill = view.You.Skills[slot];
 		if (skill.CardTargets == 0) Send(new UseSkillCommand(skill.Id));
 		else ToggleAction(new PendingAction(skill.Name ?? skill.Id, skill.CardTargets, picked => new UseSkillCommand(skill.Id, picked)));
+	}
+
+	/// <summary>One button per skill, named after it; buttons without a skill hide.</summary>
+	void ShowSkills(IReadOnlyList<SkillView> skills)
+	{
+		for (var i = 0; i < _skillButtons.Length; i++)
+		{
+			_skillButtons[i].Visible = i < skills.Count;
+			if (i < skills.Count) _skillButtons[i].Text = skills[i].Name ?? skills[i].Id;
+		}
+	}
+
+	/// <summary>Clicking a card on the opponent's table uses the knight's skill that looks at it (Spyglass: Peek).</summary>
+	void UseOpponentTableSkill()
+	{
+		var knight = App.Instance.Content.Character(_session.Players[Me].KnightId);
+		var skill = knight.Skills.FirstOrDefault(s => s.Effect == "PeekOpponentTable");
+		if (skill is not null) Send(new UseSkillCommand(skill.Id));
 	}
 
 	void Send(Command command)
@@ -410,8 +436,12 @@ public partial class Match : Control
 			{
 				case RoundStarted started:
 					Banner($"Round {started.Round}", Palette.White);
+					_resolved = null;
+					if (_session.View is { } view) _totals.ShowRound(view);
 					break;
 				case RoundResolved resolved:
+					_resolved = resolved;
+					_totals.ShowResolved(resolved, Me, _session.View?.Target ?? App.Instance.Content.Rules.Target);
 					var (mine, theirs) = (resolved.Sums[Me], resolved.Sums[Opponent]);
 					Banner($"You {mine} vs {theirs}  -  you take {resolved.Damage[Me]}, they take {resolved.Damage[Opponent]}",
 						resolved.Damage[Me] > resolved.Damage[Opponent] ? Palette.Blood : Palette.Gold);
@@ -426,7 +456,10 @@ public partial class Match : Control
 	void OnEnded(SessionResult result)
 	{
 		CancelAction();
-		GetTree().CreateTimer(1.2).Timeout += () => _result.Display(result);
+		App.Instance.RecordResult(result);
+		// A forfeit ends it on the spot; otherwise the last round's banner gets a moment first.
+		if (result.Result.Reason == MatchEndReason.Forfeit) _result.Display(result);
+		else GetTree().CreateTimer(1.2).Timeout += () => _result.Display(result);
 	}
 
 	void SetPaused(bool paused)

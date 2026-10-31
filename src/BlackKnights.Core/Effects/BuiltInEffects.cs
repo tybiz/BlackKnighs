@@ -22,7 +22,7 @@ internal sealed class ExtraValuePassive(JsonElement p) : PassiveEffect
         card.Rank is { } rank && _ranks.Contains(rank) && !values.Contains(_value) ? [.. values, _value] : values;
 }
 
-/// <summary>Reveals one random, not yet revealed card from the opponent's table.</summary>
+/// <summary>Reveals every card on the opponent's table right now; cards played later stay hidden. Needs a hidden card.</summary>
 internal sealed class PeekOpponentTableSkill : SkillEffect
 {
     public override RejectionReason? Execute(SkillContext context)
@@ -31,7 +31,7 @@ internal sealed class PeekOpponentTableSkill : SkillEffect
         var hidden = opponent.Table.Where(c => !opponent.RevealedToOpponent.Contains(c.Id)).ToList();
         if (hidden.Count == 0) return RejectionReason.InvalidTarget;
 
-        opponent.RevealedToOpponent.Add(hidden[context.Rng.NextInt(hidden.Count)].Id);
+        foreach (var card in hidden) opponent.RevealedToOpponent.Add(card.Id);
         return null;
     }
 }

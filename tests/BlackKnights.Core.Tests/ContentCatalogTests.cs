@@ -33,6 +33,7 @@ public class ContentCatalogTests
         Assert.Equal("goblin", catalog.Character("goblin").Id);
         Assert.Null(catalog.FindKnight("goblin")); // enemies are not playable knights
         Assert.Equal("goblin", catalog.CharacterOf(catalog.Bot("goblin")).Id);
+        Assert.Equal("road_goblin", catalog.Campaign[0].Id);
     }
 
     [Fact]
@@ -43,6 +44,7 @@ public class ContentCatalogTests
 
         Assert.Equal(files.Knights.Select(k => k.Id), builtIn.Knights.Select(k => k.Id));
         Assert.Equal(files.Bots.Select(b => b.Id), builtIn.Bots.Select(b => b.Id));
+        Assert.Equal(files.Campaign.Select(l => l.Id), builtIn.Campaign.Select(l => l.Id));
         Assert.Equal(files.Character("goblin").MaxHp, builtIn.Character("goblin").MaxHp);
         Assert.Equal(files.Rules.SuitEffects.Keys, builtIn.Rules.SuitEffects.Keys);
     }
@@ -97,5 +99,21 @@ public class ContentCatalogTests
         files["knights/hero.json"] = """{ "id": "hero", "name": "Hero", "maxHp": 30, "skills": [ { "id": "x", "effect": "Nope" } ] }""";
 
         Assert.Throws<InvalidDataException>(() => ContentCatalog.Load(new MemorySource(files)));
+    }
+
+    [Fact]
+    public void Campaign_levels_are_ordered_and_need_an_existing_bot()
+    {
+        var files = MinimalFiles();
+        files["campaign/b.json"] = """{ "id": "second", "order": 2, "title": "B", "opponent": "rat" }""";
+        files["campaign/a.json"] = """{ "id": "first", "order": 1, "title": "A", "opponent": "rat", "lore": [ { "text": "Once" } ] }""";
+
+        var catalog = ContentCatalog.Load(new MemorySource(files));
+        Assert.Equal(["first", "second"], catalog.Campaign.Select(l => l.Id));
+        Assert.Equal("Once", catalog.Campaign[0].Lore[0].Text);
+
+        files["campaign/c.json"] = """{ "id": "third", "order": 3, "title": "C", "opponent": "nobody" }""";
+        var error = Assert.Throws<InvalidDataException>(() => ContentCatalog.Load(new MemorySource(files)));
+        Assert.Contains("third", error.Message);
     }
 }

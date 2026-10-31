@@ -76,7 +76,7 @@ public partial class Card : TextureRect
         ValuesLabel.Text = UiText.Values(view.Values);
         // Large like the rank; long merged lists (e.g. "2/12/22") drop to the small size to fit the card.
         ValuesLabel.AddThemeFontSizeOverride("font_size", ValuesLabel.Text.Length > 5 ? 8 : 16);
-        ValuesLabel.AddThemeColorOverride("font_color", view.Rank is null ? Palette.Diamond : Palette.White);
+        ValuesLabel.AddThemeColorOverride("font_color", view.Rank is null ? Palette.Diamond : Palette.Ash);
         SetFaceVisible(true);
         ShowMergedSuits(view);
     }

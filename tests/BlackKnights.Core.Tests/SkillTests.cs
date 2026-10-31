@@ -21,6 +21,20 @@ public class SkillTests
     }
 
     [Fact]
+    public void Peek_reveals_the_whole_opponent_table_but_not_later_cards()
+    {
+        var m = TestData.NewMatch();
+        m.SetTable(1, Rank.King, Rank.Two);
+
+        m.Do(0, new UseSkillCommand("peek"));
+        Assert.Equal(2, m.ViewFor(0).Opponent.RevealedTable.Count);
+
+        m.Add(m.State.Players[1].Table, Suit.Hearts, Rank.Five);
+        Assert.Equal(2, m.ViewFor(0).Opponent.RevealedTable.Count);
+        Assert.Equal(3, m.ViewFor(0).Opponent.TableCount);
+    }
+
+    [Fact]
     public void Peek_recharges_and_reveals_reset_next_round()
     {
         var m = TestData.NewMatch();

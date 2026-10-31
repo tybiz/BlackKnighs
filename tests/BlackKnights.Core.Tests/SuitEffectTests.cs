@@ -69,6 +69,8 @@ public class SuitEffectTests
         Assert.Equal(27, m.State.Players[1].Hp);
         Assert.Equal([2, 0], resolved.Armor);
         Assert.Equal([0, 2], resolved.Healed);
+        Assert.Equal(2, resolved.Suits[0][Suit.Diamonds]);
+        Assert.Equal(2, resolved.Suits[1][Suit.Hearts]);
         Assert.Equal(2, m.ViewFor(1).Opponent.Armor);
         Assert.Equal(2, m.ViewFor(0).You.Armor);
     }

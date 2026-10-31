@@ -188,6 +188,19 @@ public class MatchFlowTests
     }
 
     [Fact]
+    public void First_pass_shortens_the_round_by_the_share_left()
+    {
+        var m = TestData.NewMatch(); // round 200 ticks, pass limit 5 s = 100 ticks
+        m.IdleUntil(100);            // half the round left
+
+        m.Do(new PlayerCommand(0, new PassCommand()));
+
+        Assert.Equal(100 + 50, m.State.PhaseEndTick);
+        m.Do(1, new DrawCommand());
+        Assert.Equal(150, m.State.PhaseEndTick); // the second player's actions don't move it again
+    }
+
+    [Fact]
     public void Round_start_draw_with_full_hand_goes_to_discard()
     {
         var m = TestData.NewMatch();

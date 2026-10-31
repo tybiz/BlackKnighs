@@ -7,7 +7,12 @@ public sealed class Ruleset
 {
     public int TickRate { get; init; } = 20;
     public int Target { get; init; } = 21;
-    public int RoundDurationMs { get; init; } = 25_000;
+    public int RoundDurationMs { get; init; } = 21_000;
+    /// <summary>
+    /// When the first player passes, the round's remaining time becomes this much, scaled by the share of
+    /// the round still left (half the round left → half of it). 0 keeps the clock running unchanged.
+    /// </summary>
+    public int PassTimeLimitMs { get; init; } = 5_000;
     public int IntermissionMs { get; init; } = 3_000;
     public int InitialHandSize { get; init; } = 2;
     public int CardsPerRound { get; init; } = 1;
@@ -33,9 +38,9 @@ public sealed class Ruleset
 
 public sealed class ActionTimings
 {
-    public ActionTiming Draw { get; init; } = new() { CooldownMs = 2_000 };
-    public ActionTiming Discard { get; init; } = new() { CooldownMs = 7_500 };
-    public ActionTiming Play { get; init; } = new() { CooldownMs = 1_500 };
+    public ActionTiming Draw { get; init; } = new() { CooldownMs = 1_200 };
+    public ActionTiming Discard { get; init; } = new() { CooldownMs = 5_000 };
+    public ActionTiming Play { get; init; } = new() { CooldownMs = 1_000 };
 }
 
 public sealed class ActionTiming

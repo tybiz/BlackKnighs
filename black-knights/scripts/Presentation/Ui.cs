@@ -15,28 +15,9 @@ public static class Palette
     public static readonly Color Gold = Color.FromHtml("#D9B44A");
 }
 
-/// <summary>
-/// For the few nodes that depend on content and are created at runtime (knight and bot lists, cards).
-/// Styling comes from themes/theme.tres; static layout belongs in the scenes.
-/// </summary>
+/// <summary>Small node helpers; nodes themselves are made in scenes.</summary>
 public static class Ui
 {
-    public static Label Label(string text, int size = 8, Color? color = null)
-    {
-        var label = new Label { Text = text, MouseFilter = Control.MouseFilterEnum.Ignore };
-        if (size != 8) label.AddThemeFontSizeOverride("font_size", size);
-        if (color is { } c) label.AddThemeColorOverride("font_color", c);
-        return label;
-    }
-
-    public static Button Button(string text, Action onPressed, int size = 8)
-    {
-        var button = new Button { Text = text };
-        if (size != 8) button.AddThemeFontSizeOverride("font_size", size);
-        button.Pressed += onPressed;
-        return button;
-    }
-
     public static void Clear(Node node)
     {
         foreach (var child in node.GetChildren())

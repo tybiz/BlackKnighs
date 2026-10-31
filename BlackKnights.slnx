@@ -1,4 +1,7 @@
 <Solution>
+  <Folder Name="/game/">
+    <Project Path="black-knights/BlackKnights.csproj" />
+  </Folder>
   <Folder Name="/src/">
     <Project Path="src/BlackKnights.Api/BlackKnights.Api.csproj" />
     <Project Path="src/BlackKnights.Application/BlackKnights.Application.csproj" />

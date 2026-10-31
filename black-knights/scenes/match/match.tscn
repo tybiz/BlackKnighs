@@ -10,6 +10,8 @@
 [ext_resource type="PackedScene" path="res://scenes/match/components/table_surface/table_surface.tscn" id="12_surface"]
 [ext_resource type="Texture2D" uid="uid://8s1jakqibky7" path="res://assets/ui/ornament_vertical.png" id="14_ornament"]
 [ext_resource type="PackedScene" uid="uid://dbdt8ljpfp0fv" path="res://scenes/match/components/portrait/portrait.tscn" id="15_portrait"]
+[ext_resource type="PackedScene" path="res://scenes/ui/key_button/key_button.tscn" id="17_keybtn"]
+[ext_resource type="PackedScene" path="res://scenes/match/components/round_totals/round_totals.tscn" id="18_totals"]
 [ext_resource type="Shader" uid="uid://dgffjsev2hdyh" path="res://scenes/match/components/fan_hand/pixel_minify.gdshader" id="16_minify"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_yqfj7"]
@@ -71,6 +73,11 @@ size_flags_vertical = 2
 layout_mode = 2
 size_flags_vertical = 3
 alignment = 2
+
+[node name="Label" type="Label" parent="Columns/Left/center" unique_id=770144763]
+layout_mode = 2
+text = "Cooldowns"
+horizontal_alignment = 1
 
 [node name="Cooldowns" type="VBoxContainer" parent="Columns/Left/center" unique_id=1008878546]
 unique_name_in_owner = true
@@ -170,24 +177,9 @@ unique_name_in_owner = true
 layout_mode = 2
 AcceptsCards = true
 
-[node name="SumCaption" type="Label" parent="Columns/Right/r-ceneter" unique_id=28132681]
-layout_mode = 2
-text = "Your sum"
-horizontal_alignment = 1
-
-[node name="MyTotal" type="Label" parent="Columns/Right/r-ceneter" unique_id=1495494572]
+[node name="RoundTotals" parent="Columns/Right/r-ceneter" instance=ExtResource("18_totals")]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_font_sizes/font_size = 32
-text = "0"
-horizontal_alignment = 1
-
-[node name="OpponentTotal" type="Label" parent="Columns/Right/r-ceneter" unique_id=1199486582]
-unique_name_in_owner = true
-layout_mode = 2
-theme_override_colors/font_color = Color(0.662745, 0.662745, 0.690196, 1)
-text = "Opponent ?"
-horizontal_alignment = 1
 
 [node name="Deck" parent="Columns/Right/r-ceneter" unique_id=291308358 instance=ExtResource("6_pile")]
 unique_name_in_owner = true
@@ -201,49 +193,31 @@ layout_mode = 2
 horizontal_alignment = 1
 autowrap_mode = 3
 
-[node name="Pass" type="Button" parent="Columns/Right" unique_id=1983027377]
+[node name="Skill1" parent="Columns/Right" instance=ExtResource("17_keybtn")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+text = "Skill"
+Key = "A"
+
+[node name="Skill2" parent="Columns/Right" instance=ExtResource("17_keybtn")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+text = "Skill"
+Key = "S"
+
+[node name="Pass" parent="Columns/Right" unique_id=1983027377 instance=ExtResource("17_keybtn")]
 unique_name_in_owner = true
 layout_mode = 2
-focus_mode = 0
 text = "Pass"
-alignment = 0
+Key = "R"
 
-[node name="Key" type="Label" parent="Columns/Right/Pass" unique_id=1674121678]
-layout_mode = 1
-anchors_preset = 11
-anchor_left = 1.0
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = -22.0
-offset_right = -4.0
-grow_horizontal = 0
-grow_vertical = 2
-theme_override_colors/font_color = Color(0.419608, 0.419608, 0.45098, 1)
-text = "R"
-horizontal_alignment = 2
-vertical_alignment = 1
-
-[node name="Menu" type="Button" parent="Columns/Right" unique_id=591587447]
+[node name="Menu" parent="Columns/Right" unique_id=591587447 instance=ExtResource("17_keybtn")]
 unique_name_in_owner = true
 layout_mode = 2
-focus_mode = 0
 text = "Menu"
-alignment = 0
-
-[node name="Key" type="Label" parent="Columns/Right/Menu" unique_id=1675344702]
-layout_mode = 1
-anchors_preset = 11
-anchor_left = 1.0
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = -22.0
-offset_right = -4.0
-grow_horizontal = 0
-grow_vertical = 2
-theme_override_colors/font_color = Color(0.419608, 0.419608, 0.45098, 1)
-text = "Esc"
-horizontal_alignment = 2
-vertical_alignment = 1
+Key = "Esc"
 
 [node name="OrnamentLeft2" type="TextureRect" parent="Columns" unique_id=748467335]
 custom_minimum_size = Vector2(8, 0)

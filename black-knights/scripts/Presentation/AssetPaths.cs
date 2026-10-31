@@ -18,9 +18,9 @@ public static class AssetPaths
 	public const string CardRevealed = $"{Root}/cards/overlay_revealed.png";
 	public const string CardDisabled = $"{Root}/cards/overlay_disabled.png";
 
-	public const string Table = $"{Root}/cards/table.png";
-	public const string Deck = $"{Root}/cards/deck.png";
-	public const string Discard = $"{Root}/cards/discard.png";
+	public const string Table = $"{Root}/table/table.png";
+	public const string Deck = $"{Root}/table/deck.png";
+	public const string Discard = $"{Root}/table/discard.png";
 
 	public const string UiFont = $"{Root}/fonts/Tiny5/Tiny5-Regular.ttf";
 	public const string TitleFont = $"{Root}/fonts/Jacquard_12/Jacquard12-Regular.ttf";
@@ -38,6 +38,9 @@ public static class AssetPaths
 
 	/// <summary>Passives have no id; their icon is named after the effect, e.g. <c>AceValues</c> → <c>passive_ace_values.png</c>.</summary>
 	public static string Passive(string effect) => $"{Root}/skills/passive_{ToSnakeCase(effect)}.png";
+
+	/// <summary>Lore page art named in <c>content/campaign/</c>.</summary>
+	public static string CampaignImage(string name) => $"{Root}/campaign/{name}.png";
 
 	public static string ActionIcon(string action) => $"{Root}/ui/icons/{action}.png";
 

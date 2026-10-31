@@ -1,16 +1,17 @@
 {
   "tickRate": 20,
   "target": 21,
-  "roundDurationMs": 25000,
+  "roundDurationMs": 21000,
+  "passTimeLimitMs": 5000,
   "intermissionMs": 3000,
   "initialHandSize": 2,
   "cardsPerRound": 1,
   "maxRounds": 50,
   "actionLockMs": 400,
   "actions": {
-    "draw": { "cooldownMs": 2000 },
-    "discard": { "cooldownMs": 7500 },
-    "play": { "cooldownMs": 1500 }
+    "draw": { "cooldownMs": 1200 },
+    "discard": { "cooldownMs": 5000 },
+    "play": { "cooldownMs": 1000 }
   },
   "suitEffects": {
     "Clubs": { "breakArmor": 2 },

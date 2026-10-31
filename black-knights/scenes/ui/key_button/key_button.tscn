@@ -1,0 +1,23 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/ui/key_button/KeyButton.cs" id="1_script"]
+
+[node name="key_button" type="Button"]
+focus_mode = 0
+text = "Button"
+alignment = 0
+script = ExtResource("1_script")
+
+[node name="Key" type="Label" parent="."]
+layout_mode = 1
+anchors_preset = 11
+anchor_left = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -22.0
+offset_right = -4.0
+grow_horizontal = 0
+grow_vertical = 2
+theme_override_colors/font_color = Color(0.419608, 0.419608, 0.45098, 1)
+horizontal_alignment = 2
+vertical_alignment = 1

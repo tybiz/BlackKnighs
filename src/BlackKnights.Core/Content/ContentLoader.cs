@@ -21,6 +21,9 @@ internal static class ContentLoader
     public static KnightDefinition ParseKnight(string json) =>
         JsonSerializer.Deserialize<KnightDefinition>(json, JsonOptions) ?? throw new InvalidDataException("Empty knight definition.");
 
+    public static CampaignLevelDefinition ParseCampaignLevel(string json) =>
+        JsonSerializer.Deserialize<CampaignLevelDefinition>(json, JsonOptions) ?? throw new InvalidDataException("Empty campaign level.");
+
     public static Ruleset LoadRuleset(string path) => ParseRuleset(File.ReadAllText(path));
 
     public static BotDefinition ParseBot(string json) =>

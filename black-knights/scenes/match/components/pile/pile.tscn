@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://cu7522kga1emg"]
 
 [ext_resource type="Script" path="res://scenes/match/components/pile/Pile.cs" id="1_script"]
-[ext_resource type="Texture2D" path="res://assets/cards/deck.png" id="2_deck"]
+[ext_resource type="Texture2D" path="res://assets/table/deck.png" id="2_deck"]
 
 [node name="pile" type="VBoxContainer"]
 mouse_filter = 0

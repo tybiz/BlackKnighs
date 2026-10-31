@@ -99,6 +99,7 @@ internal sealed class Match
         {
             player.HasPassed = true;
             player.ShowsPassed = true;
+            if (!State.Opponent(player).HasPassed) ShortenRoundAfterPass();
             events.Add(new PlayerPassed(State.Tick, player.Index));
             return null;
         }
@@ -114,6 +115,17 @@ internal sealed class Match
             UseSkillCommand skill => UseSkill(player, skill, tick),
             _ => throw new ArgumentOutOfRangeException(nameof(command), command.Command, "Unknown command."),
         };
+    }
+
+    /// <summary>Remaining time becomes <see cref="Ruleset.PassTimeLimitMs"/> × (remaining / round length); never longer than before.</summary>
+    void ShortenRoundAfterPass()
+    {
+        var limit = State.Rules.MsToTicks(State.Rules.PassTimeLimitMs);
+        var round = State.Rules.MsToTicks(State.Rules.RoundDurationMs);
+        if (limit <= 0 || round <= 0) return;
+        var remaining = Math.Max(0, State.PhaseEndTick - State.Tick);
+        var shortened = (int)(((long)limit * remaining + round - 1) / round);
+        State.PhaseEndTick = Math.Min(State.PhaseEndTick, State.Tick + shortened);
     }
 
     /// <summary>Locks all actions for the animation time, or longer if the action has a global cooldown.</summary>
@@ -250,6 +262,9 @@ internal sealed class Match
             player.Hp = hp;
         }
         var (damageDealtA, damageDealtB) = (damage[0], damage[1]);
+        IReadOnlyDictionary<Suit, int> SuitCounts(PlayerState player) =>
+            player.Table.SelectMany(card => card.Suits).GroupBy(suit => suit).ToDictionary(g => g.Key, g => g.Count());
+        var suits = new[] { SuitCounts(a), SuitCounts(b) };
 
         foreach (var player in State.Players)
         {
@@ -257,7 +272,7 @@ internal sealed class Match
             player.Table.Clear();
             player.RevealedToOpponent.Clear();
         }
-        events.Add(new RoundResolved(State.Tick, State.Round, sums, [damageDealtA, damageDealtB], [a.Hp, b.Hp], [a.Armor, b.Armor], healed));
+        events.Add(new RoundResolved(State.Tick, State.Round, sums, [damageDealtA, damageDealtB], [a.Hp, b.Hp], [a.Armor, b.Armor], healed, suits));
 
         var result = CheckEnd();
         if (result is not null)

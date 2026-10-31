@@ -1,9 +1,10 @@
 [gd_scene format=3 uid="uid://bym1nr0esckcx"]
 
-[ext_resource type="Script" path="res://scenes/menus/main_menu/MainMenu.cs" id="1_script"]
-[ext_resource type="FontFile" path="res://assets/fonts/Jacquard_12/Jacquard12-Regular.ttf" id="2_title"]
+[ext_resource type="Script" uid="uid://dv5cwyjeb3qi" path="res://scenes/menus/main_menu/MainMenu.cs" id="1_script"]
+[ext_resource type="Texture2D" uid="uid://ccuss34itl4mb" path="res://assets/logos/text.png" id="2_gm7d7"]
+[ext_resource type="PackedScene" path="res://scenes/ui/simple_button/simple_button.tscn" id="3_simple"]
 
-[node name="MainMenu" type="ColorRect"]
+[node name="MainMenu" type="ColorRect" unique_id=1815068313]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -12,7 +13,7 @@ grow_vertical = 2
 color = Color(0, 0, 0, 1)
 script = ExtResource("1_script")
 
-[node name="Center" type="CenterContainer" parent="."]
+[node name="Center" type="CenterContainer" parent="." unique_id=1630073063]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -20,48 +21,63 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="Column" type="VBoxContainer" parent="Center"]
+[node name="Column" type="VBoxContainer" parent="Center" unique_id=854112171]
 layout_mode = 2
 theme_override_constants/separation = 8
 
-[node name="Title" type="Label" parent="Center/Column"]
+[node name="Title" type="TextureRect" parent="Center/Column" unique_id=1845771975]
 layout_mode = 2
-theme_override_fonts/font = ExtResource("2_title")
-theme_override_font_sizes/font_size = 48
-text = "Black Knights"
-horizontal_alignment = 1
+texture = ExtResource("2_gm7d7")
 
-[node name="Subtitle" type="Label" parent="Center/Column"]
+[node name="Subtitle" type="Label" parent="Center/Column" unique_id=1335306899]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.662745, 0.662745, 0.690196, 1)
-text = "demo"
+text = "demo?"
 horizontal_alignment = 1
 
-[node name="QuickMatch" type="Button" parent="Center/Column"]
+[node name="Campaign" parent="Center/Column" unique_id=1387022 instance=ExtResource("3_simple")]
 unique_name_in_owner = true
 layout_mode = 2
+focus_mode = 2
+theme_override_font_sizes/font_size = 16
+text = "Campaign"
+
+[node name="QuickMatch" parent="Center/Column" unique_id=637757929 instance=ExtResource("3_simple")]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 2
 theme_override_font_sizes/font_size = 16
 text = "Quick match"
 
-[node name="Online" type="Button" parent="Center/Column"]
+[node name="Online" parent="Center/Column" unique_id=1949091235 instance=ExtResource("3_simple")]
 unique_name_in_owner = true
 layout_mode = 2
+focus_mode = 2
 theme_override_font_sizes/font_size = 16
 text = "Online"
 
-[node name="Options" type="Button" parent="Center/Column"]
+[node name="Guide" parent="Center/Column" unique_id=1422758433 instance=ExtResource("3_simple")]
 unique_name_in_owner = true
 layout_mode = 2
+focus_mode = 2
+theme_override_font_sizes/font_size = 16
+text = "Guide"
+
+[node name="Options" parent="Center/Column" unique_id=1941333664 instance=ExtResource("3_simple")]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 2
 theme_override_font_sizes/font_size = 16
 text = "Options"
 
-[node name="Quit" type="Button" parent="Center/Column"]
+[node name="Quit" parent="Center/Column" unique_id=457883423 instance=ExtResource("3_simple")]
 unique_name_in_owner = true
 layout_mode = 2
+focus_mode = 2
 theme_override_font_sizes/font_size = 16
 text = "Quit"
 
-[node name="Account" type="Label" parent="."]
+[node name="Account" type="Label" parent="." unique_id=314413405]
 unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = 3
@@ -69,12 +85,22 @@ anchor_left = 1.0
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -200.0
-offset_top = -16.0
-offset_right = -6.0
-offset_bottom = -4.0
+offset_left = -194.0
+offset_top = -12.0
 grow_horizontal = 0
 grow_vertical = 0
 theme_override_colors/font_color = Color(0.419608, 0.419608, 0.45098, 1)
 text = "Offline"
 horizontal_alignment = 2
+
+[node name="Fade" type="ColorRect" parent="." unique_id=367631911]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0, 0, 0, 1)

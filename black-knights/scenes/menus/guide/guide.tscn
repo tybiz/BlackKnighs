@@ -1,0 +1,78 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/menus/guide/Guide.cs" id="1_script"]
+[ext_resource type="FontFile" path="res://assets/fonts/Jacquard_12/Jacquard12-Regular.ttf" id="2_title"]
+[ext_resource type="PackedScene" path="res://scenes/ui/simple_button/simple_button.tscn" id="3_simple"]
+
+[sub_resource type="StyleBoxEmpty" id="NoFocus"]
+
+[node name="guide" type="ColorRect"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 1)
+script = ExtResource("1_script")
+
+[node name="Margin" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 96
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 96
+theme_override_constants/margin_bottom = 12
+
+[node name="Column" type="VBoxContainer" parent="Margin"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Title" type="Label" parent="Margin/Column"]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("2_title")
+theme_override_font_sizes/font_size = 32
+text = "Guide"
+horizontal_alignment = 1
+
+[node name="Text" type="RichTextLabel" parent="Margin/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+focus_mode = 2
+theme_override_styles/focus = SubResource("NoFocus")
+bbcode_enabled = true
+scroll_following_visible_characters = false
+text = "[color=#D9B44A]Goal[/color]
+Get your table total closer to 21 than your opponent without going over. Both players act at the same time; the round ends when its timer runs out or both players pass.
+
+[color=#D9B44A]Card values[/color]
+2-10 count their pips, J/Q/K count 10, an ace counts 1 or 11 (whichever helps). Some knights change values. From round 6 every card is worth more each round, so busting gets harder to avoid.
+
+[color=#D9B44A]Actions[/color]
+Draw: click the deck (Q). Play: drag a card onto the table (W, then 1-4). Discard: drag a card onto the discard pile (E, then 1-4). Pass: R. Skills: A, S. Every action has its own cooldown, shown as a tile on the left.
+Each round starts with one free card. When the first player passes, the clock speeds up: the time left shrinks to at most 5 seconds.
+
+[color=#D9B44A]Damage[/color]
+Both under 21: the lower total takes the difference. Over 21: you take double your overshoot and your opponent takes the difference to you. Both over: each takes their own overshoot.
+
+[color=#D9B44A]Suits[/color]
+Every card on your table counts when the round ends, even when you bust.
+[color=#B3202A]Diamonds[/color]: +1 armor.   Clubs: break 2 of the opponent's armor.
+Spades: 1 damage to the opponent.   [color=#B3202A]Hearts[/color]: heal 1 HP.
+Armor absorbs damage first and carries over to the next round.
+
+[color=#D9B44A]Knights[/color]
+Spyglass Knight peeks at the opponent's table. Diamond Knight merges two hand cards into one (drag a card onto another). Ace Knight has flexible aces and counts tens and faces as 9 or 10.
+
+[color=#D9B44A]Winning[/color]
+Bring your opponent to 0 HP. When both decks and hands run out, the higher HP wins. Esc opens the menu, where you can forfeit."
+
+[node name="Back" parent="Margin/Column" instance=ExtResource("3_simple")]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 4
+text = "Back"

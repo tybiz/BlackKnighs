@@ -1,0 +1,14 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/match/components/round_totals/RoundTotals.cs" id="1_script"]
+[ext_resource type="PackedScene" path="res://scenes/match/components/side_total/side_total.tscn" id="2_side"]
+
+[node name="round_totals" type="HBoxContainer"]
+theme_override_constants/separation = 2
+script = ExtResource("1_script")
+
+[node name="Mine" parent="." instance=ExtResource("2_side")]
+layout_mode = 2
+
+[node name="Theirs" parent="." instance=ExtResource("2_side")]
+layout_mode = 2

@@ -35,7 +35,8 @@ internal sealed class DirectoryContentSource(string root) : IContentSource
 }
 
 /// <summary>
-/// All game content, loaded and validated: the ruleset, playable knights, campaign enemies and bot profiles.
+/// All game content, loaded and validated: the ruleset, playable knights, campaign enemies, bot profiles and
+/// campaign levels.
 /// </summary>
 public sealed class ContentCatalog
 {
@@ -43,10 +44,12 @@ public sealed class ContentCatalog
     public const string KnightsDirectory = "knights";
     public const string EnemiesDirectory = "enemies";
     public const string BotsDirectory = "bots";
+    public const string CampaignDirectory = "campaign";
 
     ContentCatalog(Ruleset rules, IReadOnlyList<KnightDefinition> knights, IReadOnlyList<KnightDefinition> enemies,
-        IReadOnlyList<BotDefinition> bots)
+        IReadOnlyList<BotDefinition> bots, IReadOnlyList<CampaignLevelDefinition> campaign)
     {
+        Campaign = campaign;
         Rules = rules;
         Knights = knights;
         Enemies = enemies;
@@ -62,6 +65,9 @@ public sealed class ContentCatalog
     public IReadOnlyList<KnightDefinition> Enemies { get; }
 
     public IReadOnlyList<BotDefinition> Bots { get; }
+
+    /// <summary>Campaign levels in play order.</summary>
+    public IReadOnlyList<CampaignLevelDefinition> Campaign { get; }
 
     public KnightDefinition? FindKnight(string id) => Knights.FirstOrDefault(k => k.Id == id);
 
@@ -89,6 +95,8 @@ public sealed class ContentCatalog
         var knights = LoadDirectory(source, KnightsDirectory, ContentLoader.ParseKnight, k => k.Id);
         var enemies = LoadDirectory(source, EnemiesDirectory, ContentLoader.ParseKnight, k => k.Id);
         var bots = LoadDirectory(source, BotsDirectory, ContentLoader.ParseBot, b => b.Id);
+        var campaign = LoadDirectory(source, CampaignDirectory, ContentLoader.ParseCampaignLevel, l => l.Id)
+            .OrderBy(l => l.Order).ToArray();
 
         if (knights.Count == 0)
             throw new InvalidDataException($"No knights in '{KnightsDirectory}/'.");
@@ -100,12 +108,20 @@ public sealed class ContentCatalog
         foreach (var character in knights.Concat(enemies))
             registry.Validate(character);
 
-        var catalog = new ContentCatalog(rules, knights, enemies, bots);
+        var catalog = new ContentCatalog(rules, knights, enemies, bots, campaign);
         foreach (var bot in bots)
         {
             if (!catalog.Knights.Concat(catalog.Enemies).Any(k => k.Id == bot.Knight))
                 throw new InvalidDataException($"Bot '{bot.Id}' plays '{bot.Knight}', which is neither a knight nor an enemy.");
         }
+        foreach (var level in campaign)
+        {
+            if (bots.All(b => b.Id != level.Opponent))
+                throw new InvalidDataException($"Campaign level '{level.Id}' fights '{level.Opponent}', which is not a bot.");
+        }
+        var order = campaign.GroupBy(l => l.Order).FirstOrDefault(g => g.Count() > 1);
+        if (order is not null)
+            throw new InvalidDataException($"Campaign levels {string.Join(", ", order.Select(l => $"'{l.Id}'"))} share order {order.Key}.");
         return catalog;
     }
 

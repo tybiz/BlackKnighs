@@ -1,0 +1,18 @@
+{
+  "id": "road_goblin",
+  "order": 1,
+  "title": "Ambush on the road",
+  "chapter": "The road",
+  "lore": [
+    {
+      "title": "The road to the Black Castle",
+      "text": "Placeholder lore. The tournament is won and the road north lies open. Few who take it come back.",
+      "image": "road"
+    },
+    {
+      "text": "Placeholder lore. Something small and ugly waits behind the fallen tree, cards already in hand.",
+      "image": "goblin_ambush"
+    }
+  ],
+  "opponent": "goblin"
+}
