@@ -21,6 +21,7 @@ public static class ScenePaths
 	public const string ConfirmEmail = "res://scenes/online/confirm_email/confirm_email.tscn";
 	public const string Profile = "res://scenes/online/profile/profile.tscn";
 	public const string Guide = "res://scenes/menus/guide/guide.tscn";
+	public const string Lobby = "res://scenes/online/lobby/lobby.tscn";
 	public const string LoreStop = "res://scenes/campaign/lore_stop/lore_stop.tscn";
 }
 
@@ -53,6 +54,9 @@ public partial class App : Node
 	/// <summary>REST client for the server in <see cref="UserSettings.ServerUrl"/>; holds the login.</summary>
 	public ApiClient Api { get; private set; } = null!;
 
+	/// <summary>Real-time connection to the game server while online; null until the lobby connects.</summary>
+	public GameConnection? Connection { get; private set; }
+
 	/// <summary>Email carried from register or login to the confirm-email screen.</summary>
 	public string? PendingEmail { get; set; }
 
@@ -67,10 +71,68 @@ public partial class App : Node
 		Api = CreateApi();
 	}
 
+	public override void _Process(double delta) => Connection?.Update();
+
+	Task? _connecting;
+
+	/// <summary>
+	/// Connects to the game server (once per login; callers during a running attempt share it); a found match
+	/// opens the match scene.
+	/// </summary>
+	public Task ConnectAsync()
+	{
+		if (Connection is null)
+		{
+			Connection = new GameConnection(Api);
+			Connection.MatchStarted += StartOnlineMatch;
+		}
+		if (Connection.Status != ConnectionStatus.Disconnected) return _connecting ?? Task.CompletedTask;
+		return _connecting = Connection.ConnectAsync();
+	}
+
+	/// <summary>Drops the game server connection (logout, other server).</summary>
+	public async Task DisconnectAsync()
+	{
+		if (Connection is not { } connection) return;
+		Connection = null;
+		_connecting = null;
+		try
+		{
+			await connection.DisposeAsync();
+		}
+		catch (Exception)
+		{
+			// Already gone.
+		}
+	}
+
+	/// <summary>Logs out on the server (best effort) and drops the connection.</summary>
+	public async Task LogOutAsync()
+	{
+		await DisconnectAsync();
+		try
+		{
+			await Api.LogoutAsync();
+		}
+		catch (Exception)
+		{
+			// The server forgets the token on its own; locally we're logged out either way.
+		}
+	}
+
+	void StartOnlineMatch(OnlineSession session)
+	{
+		EndSession();
+		CampaignLevel = null;
+		Session = session;
+		GoTo(ScenePaths.Match);
+	}
+
 	/// <summary>Points the client at another server; the login there starts fresh.</summary>
 	public void SetServerUrl(string url)
 	{
 		if (url == Settings.ServerUrl) return;
+		_ = DisconnectAsync();
 		Settings.ServerUrl = url;
 		Settings.RefreshToken = null;
 		Settings.Save();

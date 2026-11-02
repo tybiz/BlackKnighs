@@ -61,16 +61,9 @@ public partial class Profile : ColorRect
 
 	async void LogOut()
 	{
-		try
-		{
-			await App.Instance.Api.LogoutAsync();
-		}
-		catch (Exception)
-		{
-			// The server forgets the token on its own; locally we're logged out either way.
-		}
+		await App.Instance.LogOutAsync();
 		App.Instance.GoTo(ScenePaths.MainMenu);
 	}
 
-	static void Back() => App.Instance.GoTo(ScenePaths.MainMenu);
+	static void Back() => App.Instance.GoTo(ScenePaths.Lobby);
 }

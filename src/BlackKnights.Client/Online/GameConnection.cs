@@ -1,4 +1,5 @@
 using System.Collections.Concurrent;
+using System.Text.Json;
 using System.Text.Json.Serialization;
 using BlackKnights.Contracts;
 using BlackKnights.Core;
@@ -27,6 +28,8 @@ public sealed class GameServerException(string? code, string message, Exception?
 /// </remarks>
 public sealed class GameConnection : IAsyncDisposable
 {
+    static readonly JsonSerializerOptions CommandJson = new(JsonSerializerDefaults.Web) { Converters = { new JsonStringEnumConverter() } };
+
     readonly HubConnection _hub;
     readonly ConcurrentQueue<Action> _inbox = new();
     readonly ConcurrentDictionary<Guid, OnlineSession> _sessions = new();
@@ -124,8 +127,12 @@ public sealed class GameConnection : IAsyncDisposable
 
     public async ValueTask DisposeAsync() => await _hub.DisposeAsync();
 
+    /// <summary>
+    /// The command goes as JSON serialized as <see cref="Command"/>, so it always carries its <c>"type"</c>; some
+    /// SignalR client versions serialize arguments by their runtime type, which leaves it out.
+    /// </summary>
     internal void SendCommand(Guid matchId, Command command) =>
-        _ = RunInBackgroundAsync(() => InvokeAsync(nameof(IGameHub.SendCommand), matchId, command));
+        _ = RunInBackgroundAsync(() => InvokeAsync(nameof(IGameHub.SendCommand), matchId, JsonSerializer.SerializeToElement(command, CommandJson)));
 
     internal void StopObserving(Guid matchId)
     {

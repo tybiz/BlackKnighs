@@ -17,6 +17,12 @@ public partial class MatchResult : Control
 		GetNode<Button>("%Leave").Pressed += () => EmitSignal(SignalName.Leave);
 	}
 
+	/// <summary>"Play again" offline; online it goes back to the lobby.</summary>
+	public string PlayAgainText
+	{
+		set => GetNode<Button>("%PlayAgain").Text = value;
+	}
+
 	public void Display(SessionResult result)
 	{
 		var title = GetNode<Label>("%Title");

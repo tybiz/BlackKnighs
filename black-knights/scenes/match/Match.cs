@@ -1,3 +1,4 @@
+using BlackKnights.Client.Online;
 using BlackKnights.Client.Sessions;
 using BlackKnights.Core;
 using BlackKnights.Core.Cards;
@@ -40,6 +41,7 @@ public partial class Match : Control
 	/// <summary>Cooldown tiles on screen, by action ("draw", "play", "discard" or a skill id).</summary>
 	readonly Dictionary<string, CooldownTile> _cooldownTiles = [];
 	Tween? _toastTween;
+	bool _showsStartCountdown;
 
 	PlayerPanel _me = null!, _opponent = null!;
 	HBoxContainer _myTable = null!, _opponentTable = null!;
@@ -167,7 +169,12 @@ public partial class Match : Control
 			Send(new ForfeitCommand());
 		};
 		_pause.Leave += LeaveToMenu;
-		_result.PlayAgain += () => App.Instance.StartLocalMatch();
+		_result.PlayAgain += () =>
+		{
+			if (_session is OnlineSession) LeaveTo(ScenePaths.Lobby);
+			else App.Instance.StartLocalMatch();
+		};
+		if (_session is OnlineSession) _result.PlayAgainText = "Back to lobby";
 		_result.Leave += LeaveToMenu;
 	}
 
@@ -261,7 +268,21 @@ public partial class Match : Control
 	/// <summary>Countdowns, every frame (views only arrive on changes).</summary>
 	void UpdateClocks()
 	{
-		if (_session.View is not { } view) return;
+		if (_session.View is not { } view)
+		{
+			// Online, the first view arrives when the server starts the match a few seconds after it was found.
+			if (_session is OnlineSession online)
+			{
+				_prompt.Text = $"{_session.Players[Opponent].Name} - starting in {Math.Max(0, (online.StartsAtUtc - DateTime.UtcNow).TotalSeconds):0}s";
+				_showsStartCountdown = true;
+			}
+			return;
+		}
+		if (_showsStartCountdown)
+		{
+			_showsStartCountdown = false;
+			RefreshPicking(); // puts the normal prompt back
+		}
 		var you = view.You;
 		var phaseLeft = _session.SecondsUntil(view.PhaseEndTick);
 		var bonus = App.Instance.Content.Rules.Decay.BonusFor(view.Round);
@@ -495,9 +516,20 @@ public partial class Match : Control
 		return card;
 	}
 
+	/// <summary>Online, leaving a running match forfeits it (it would go on without you); then back to the lobby.</summary>
 	void LeaveToMenu()
 	{
+		if (_session is OnlineSession online)
+		{
+			if (!online.IsFinished) online.Forfeit();
+			LeaveTo(ScenePaths.Lobby);
+		}
+		else LeaveTo(ScenePaths.MainMenu);
+	}
+
+	static void LeaveTo(string scene)
+	{
 		App.Instance.EndSession();
-		App.Instance.GoTo(ScenePaths.MainMenu);
+		App.Instance.GoTo(scene);
 	}
 }

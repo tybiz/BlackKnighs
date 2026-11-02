@@ -1,0 +1,151 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/online/lobby/Lobby.cs" id="1_script"]
+[ext_resource type="FontFile" path="res://assets/fonts/Jacquard_12/Jacquard12-Regular.ttf" id="2_title"]
+[ext_resource type="PackedScene" path="res://scenes/ui/simple_button/simple_button.tscn" id="3_simple"]
+
+[node name="lobby" type="ColorRect"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 1)
+script = ExtResource("1_script")
+
+[node name="Center" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Column" type="VBoxContainer" parent="Center"]
+custom_minimum_size = Vector2(240, 0)
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Title" type="Label" parent="Center/Column"]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("2_title")
+theme_override_font_sizes/font_size = 32
+text = "Online"
+horizontal_alignment = 1
+
+[node name="Status" type="Label" parent="Center/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.419608, 0.419608, 0.45098, 1)
+text = "Connecting..."
+horizontal_alignment = 1
+clip_text = true
+
+[node name="KnightCaption" type="Label" parent="Center/Column"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.662745, 0.662745, 0.690196, 1)
+text = "Knight"
+
+[node name="Knight" type="OptionButton" parent="Center/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="Modes" type="HBoxContainer" parent="Center/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Ranked" parent="Center/Column/Modes" instance=ExtResource("3_simple")]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 2
+text = "Ranked"
+
+[node name="Casual" parent="Center/Column/Modes" instance=ExtResource("3_simple")]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 2
+text = "Casual"
+
+[node name="PrivateCaption" type="Label" parent="Center/Column"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.662745, 0.662745, 0.690196, 1)
+text = "Private match"
+
+[node name="Private" type="HBoxContainer" parent="Center/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Code" type="LineEdit" parent="Center/Column/Private"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+placeholder_text = "Invite code"
+max_length = 12
+
+[node name="Join" parent="Center/Column/Private" instance=ExtResource("3_simple")]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 2
+text = "Join"
+
+[node name="Create" parent="Center/Column" instance=ExtResource("3_simple")]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 2
+text = "Create private match"
+
+[node name="Waiting" type="VBoxContainer" parent="Center/Column"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="WaitingText" type="Label" parent="Center/Column/Waiting"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.85098, 0.705882, 0.290196, 1)
+theme_override_font_sizes/font_size = 16
+text = "Searching..."
+horizontal_alignment = 1
+
+[node name="WaitingHint" type="Label" parent="Center/Column/Waiting"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.662745, 0.662745, 0.690196, 1)
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Cancel" parent="Center/Column/Waiting" instance=ExtResource("3_simple")]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 2
+text = "Cancel"
+
+[node name="Error" type="Label" parent="Center/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.701961, 0.12549, 0.164706, 1)
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Footer" type="HBoxContainer" parent="Center/Column"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Back" parent="Center/Column/Footer" instance=ExtResource("3_simple")]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 2
+text = "Back"
+
+[node name="Profile" parent="Center/Column/Footer" instance=ExtResource("3_simple")]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 2
+text = "Profile"

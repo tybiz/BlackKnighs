@@ -45,7 +45,7 @@ public partial class Login : ColorRect
 		try
 		{
 			await App.Instance.Api.LoginAsync(email, _password.Text);
-			App.Instance.GoTo(ScenePaths.Profile);
+			App.Instance.GoTo(ScenePaths.Lobby);
 		}
 		catch (ApiException ex) when (ex.Code == "email_not_confirmed")
 		{

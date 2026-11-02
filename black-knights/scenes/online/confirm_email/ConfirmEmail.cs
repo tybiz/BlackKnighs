@@ -42,7 +42,7 @@ public partial class ConfirmEmail : ColorRect
 		{
 			await App.Instance.Api.ConfirmEmailAsync(_email.Text.Trim(), _code.Text.Trim());
 			App.Instance.PendingEmail = null;
-			App.Instance.GoTo(ScenePaths.Profile);
+			App.Instance.GoTo(ScenePaths.Lobby);
 		}
 		catch (Exception ex)
 		{

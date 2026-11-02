@@ -14,7 +14,7 @@ public partial class MainMenu : ColorRect
 		var api = App.Instance.Api;
 		GetNode<Button>("%QuickMatch").Pressed += App.Instance.StartQuickMatch;
 		GetNode<Button>("%Campaign").Pressed += App.Instance.StartCampaign;
-		GetNode<Button>("%Online").Pressed += () => App.Instance.GoTo(api.IsLoggedIn ? ScenePaths.Profile : ScenePaths.Login);
+		GetNode<Button>("%Online").Pressed += () => App.Instance.GoTo(api.IsLoggedIn ? ScenePaths.Lobby : ScenePaths.Login);
 		GetNode<Button>("%Guide").Pressed += () => App.Instance.GoTo(ScenePaths.Guide);
 		GetNode<Button>("%Options").Pressed += () => App.Instance.GoTo(ScenePaths.Settings);
 		GetNode<Button>("%Quit").Pressed += () => GetTree().Quit();

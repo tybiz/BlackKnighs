@@ -11,6 +11,7 @@ public static class UiText
     {
         Client.Online.ApiException api when api.Errors.Count > 0 => string.Join("\n", api.Errors),
         Client.Online.ApiException api => api.Message,
+        Client.Online.GameServerException game => game.Message,
         HttpRequestException or TaskCanceledException => "Can't reach the server",
         _ => error.Message,
     };
