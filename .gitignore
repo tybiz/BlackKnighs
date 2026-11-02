@@ -483,3 +483,7 @@ $RECYCLE.BIN/
 
 # Local NuGet feed for the Godot client (scripts/pack-libs.sh)
 /packages/
+
+# Exported game (scripts/export-game.sh): only the Windows zip is kept; the macOS zip is over the GitHub file size limit
+/builds/windows/
+/builds/macos/
