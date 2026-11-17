@@ -5,6 +5,8 @@ namespace BlackKnights.Terminal;
 
 internal sealed class ReplayLibrary(string directoryPath)
 {
+    public string Folder => directoryPath;
+
     public string[] List() => Directory.Exists(directoryPath)
         ? Directory.EnumerateFiles(directoryPath, "*.json").OrderDescending(StringComparer.Ordinal).ToArray()
         : [];

@@ -6,6 +6,7 @@
     <Project Path="src/BlackKnights.Api/BlackKnights.Api.csproj" />
     <Project Path="src/BlackKnights.Application/BlackKnights.Application.csproj" />
     <Project Path="src/BlackKnights.Client/BlackKnights.Client.csproj" />
+    <Project Path="src/BlackKnights.Console/BlackKnights.Console.csproj" />
     <Project Path="src/BlackKnights.Contracts/BlackKnights.Contracts.csproj" />
     <Project Path="src/BlackKnights.Core/BlackKnights.Core.csproj" />
     <Project Path="src/BlackKnights.Domain/BlackKnights.Domain.csproj" />
