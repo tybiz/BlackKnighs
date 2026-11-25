@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Black Knights — wireframe’y 01–16</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eee;color:#202020;font:16px/1.5 system-ui,sans-serif}main{max-width:1440px;margin:auto;padding:32px}h1{font-size:30px;margin:0}h2{font-size:18px;margin:0 0 10px}header p{max-width:1000px}a{color:#234a76}nav{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0 28px}nav a{padding:5px 9px;border:1px solid #aaa;background:#fff;border-radius:3px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}article{background:white;padding:18px;border:1px solid #bbb;scroll-margin-top:20px}article p{font-size:14px;margin:12px 0 0}svg{display:block;width:100%;height:auto;background:#fafafa;border:1px solid #777}svg text{font:12px system-ui,sans-serif;fill:#222}svg .title{font-size:22px;font-weight:700}svg .small{font-size:10px}svg rect{fill:#e7e7e7;stroke:#777;stroke-width:1}svg .button{fill:#ccc;stroke:#444}svg .field{fill:#fff}svg .selected{fill:#ddd;stroke:#111;stroke-width:2}svg .shade{fill:#ddd;stroke:none}svg .line{stroke:#999}svg .hidden{fill:#bbb;stroke:#666}footer{margin-top:28px;font-size:14px}@media(max-width:900px){main{padding:18px}.grid{grid-template-columns:1fr}}@media print{body{background:white}main{padding:0}nav{display:none}.grid{display:block}article{break-inside:avoid;margin:0 0 12mm;padding:10px}article svg{max-height:78mm}header{break-after:avoid}a{color:inherit}footer{break-inside:avoid}@page{size:A4;margin:12mm}}
+</style>
+</head>
+<body><main>
+<header>
+<h1>Black Knights — wireframe’y</h1>
+<p>16 widoków · wersja 1.0 · 25.11.2026. Makiety strukturalne w proporcji 16:9, na siatce bazowej 640×360. Szarości oznaczają obszary i hierarchię, a nie docelowe kolory. Napisy angielskie odpowiadają językowi gry. Elementy w makietach są ilustracją i nie uruchamiają aplikacji.</p>
+<p>Docelowy wygląd określa <a href="index.html#style-guide">przewodnik stylów</a>. Numery są wspólne dla specyfikacji, diagramów i makiet. Rozmiar liter w makiecie służy opisowi struktury; rozmiary produkcyjne określa przewodnik stylów. <a href="index.html">Pełna dokumentacja projektowa</a>. Stronę można wydrukować lub zapisać jako PDF z przeglądarki.</p>
+<nav aria-label="Przejdź do makiety">
+<a href="#s01">01 Boot</a><a href="#s02">02 Menu</a><a href="#s03">03 Knight</a><a href="#s04">04 Opponent</a><a href="#s05">05 Lore</a><a href="#s06">06 Match</a><a href="#s07">07 Pause</a><a href="#s08">08 Result</a><a href="#s09">09 Guide</a><a href="#s10">10 Options</a><a href="#s11">11 Login</a><a href="#s12">12 Register</a><a href="#s13">13 Confirm</a><a href="#s14">14 Lobby</a><a href="#s15">15 Waiting</a><a href="#s16">16 Profile</a>
+</nav></header>
+<div class="grid">
+<article id="s01"><h2>01 · Boot</h2>
+<svg viewBox="0 0 640 360" role="img" aria-label="Logo pośrodku, stan ładowania poniżej, komunikat błędu u dołu">
+<rect x="220" y="60" width="200" height="82"/><text x="320" y="106" text-anchor="middle">[ coat of arms / logo ]</text>
+<text class="title" x="320" y="188" text-anchor="middle">BLACK KNIGHTS</text><rect x="180" y="216" width="280" height="12"/><rect class="button" x="180" y="216" width="180" height="12"/>
+<text x="320" y="254" text-anchor="middle">Loading game content…</text><text class="small" x="320" y="308" text-anchor="middle">On failure: message · Retry · Quit</text></svg>
+<p>Inicjalizacja treści i próba odtworzenia konta. Brak sieci pozwala przejść do menu; błędne dane gry wymagają komunikatu.</p></article>
+
+<article id="s02"><h2>02 · Main Menu</h2>
+<svg viewBox="0 0 640 360" role="img" aria-label="Tytuł, pionowe menu po lewej i ilustracja rycerza po prawej, status konta na dole">
+<text class="title" x="48" y="52">BLACK KNIGHTS</text><rect class="selected" x="48" y="82" width="240" height="30"/><text x="64" y="102">♠ Quick match</text>
+<rect x="48" y="120" width="240" height="30"/><text x="64" y="140">Campaign</text><rect x="48" y="158" width="240" height="30"/><text x="64" y="178">Online</text>
+<rect x="48" y="196" width="240" height="30"/><text x="64" y="216">Guide</text><rect x="48" y="234" width="240" height="30"/><text x="64" y="254">Options</text><rect x="48" y="272" width="240" height="30"/><text x="64" y="292">Quit</text>
+<rect x="340" y="82" width="250" height="220"/><text x="465" y="195" text-anchor="middle">[ knight / heraldry artwork ]</text><text class="small" x="48" y="332">Account: offline / logged in as [username]</text></svg>
+<p>Fokus na Quick match. Campaign może pokazać stan ukończenia z możliwością powtórzenia; Online otwiera logowanie albo lobby.</p></article>
+
+<article id="s03"><h2>03 · Character Select</h2>
+<svg viewBox="0 0 640 360" role="img" aria-label="Nagłówek, lista rycerzy po lewej, portret i opis wybranego po prawej">
+<text class="title" x="48" y="48">Choose your knight</text><rect class="selected" x="48" y="76" width="235" height="58"/><text x="62" y="100">Spyglass Knight · 30 HP</text><text class="small" x="62" y="119">Peek · hand limit 4</text>
+<rect x="48" y="144" width="235" height="58"/><text x="62" y="169">Diamond Knight · 30 HP</text><text class="small" x="62" y="188">Merge · hand limit 4</text><rect x="48" y="212" width="235" height="58"/><text x="62" y="237">Ace Knight · 25 HP</text><text class="small" x="62" y="256">Flexible values · hand limit 4</text>
+<rect x="316" y="76" width="276" height="124"/><text x="454" y="141" text-anchor="middle">[ selected knight / coat of arms ]</text><text x="316" y="227">Skill / passive description</text><text class="small" x="316" y="250">All knights available from the start.</text>
+<rect class="button" x="48" y="312" width="110" height="25"/><text x="61" y="329">Back (Esc)</text></svg>
+<p>Wybór aktywuje rycerza i prowadzi do wyboru bota albo fabuły kampanii. Docelowa oprawa może przedstawiać salę z sylwetkami rycerzy.</p></article>
+
+<article id="s04"><h2>04 · Opponent Select</h2>
+<svg viewBox="0 0 640 360" role="img" aria-label="Lista przeciwników z opisem i przyciskiem powrotu">
+<text class="title" x="48" y="48">Choose your opponent</text><text class="small" x="48" y="69">Quick match · offline</text>
+<rect class="selected" x="48" y="87" width="544" height="58"/><text x="64" y="111">Spyglass bot</text><text class="small" x="64" y="131">Knight, HP and play-style description from content</text>
+<rect x="48" y="155" width="544" height="58"/><text x="64" y="179">Diamond bot</text><text class="small" x="64" y="199">Knight, HP and play-style description from content</text><rect x="48" y="223" width="544" height="58"/><text x="64" y="247">Ace bot / other content-defined opponent</text><text class="small" x="64" y="267">List scrolls if more opponents are available</text>
+<rect class="button" x="48" y="312" width="110" height="25"/><text x="61" y="329">Back (Esc)</text></svg>
+<p>Lista wynika z danych botów; makieta pokazuje sposób rozmieszczenia. Wybór przeciwnika uruchamia lokalną sesję; Back wraca do rycerzy.</p></article>
+
+<article id="s05"><h2>05 · Lore Stop</h2>
+<svg viewBox="0 0 640 360" role="img" aria-label="Rozdział i tytuł u góry, ilustracja po lewej, tekst fabuły po prawej, nawigacja stron na dole">
+<text class="small" x="48" y="31">THE ROAD · CHAPTER</text><text class="title" x="48" y="61">The road to the Black Castle</text><rect x="48" y="85" width="244" height="201"/><text x="170" y="189" text-anchor="middle">[ scene illustration ]</text>
+<rect class="field" x="312" y="85" width="280" height="201"/><text x="330" y="112">Short narrative paragraph.</text><path class="line" d="M330 132H570 M330 151H570 M330 170H570 M330 189H550 M330 220H570 M330 239H552"/>
+<rect class="button" x="48" y="312" width="110" height="25"/><text x="61" y="329">Back (Esc)</text><text x="305" y="329">1 / 2</text><rect class="button" x="442" y="312" width="150" height="25"/><text x="458" y="329">Continue / Fight</text></svg>
+<p>Enter przechodzi dalej; na ostatniej stronie Fight. Esc wraca stronę wcześniej, a z pierwszej do menu. Grafika nie zastępuje tekstu fabuły.</p></article>
+
+<article id="s06"><h2>06 · Match</h2>
+<svg viewBox="0 0 640 360" role="img" aria-label="Ręka przeciwnika u góry, stoły pośrodku, własna ręka u dołu, HP i umiejętności po lewej, timer i stosy po prawej">
+<rect x="20" y="8" width="600" height="24"/><text x="32" y="24">[your knight] vs [opponent]</text><text x="480" y="24">Round 3</text><text x="566" y="24">Menu</text>
+<rect x="20" y="46" width="106" height="58"/><text x="28" y="66">[portrait] Enemy</text><text x="28" y="84">HP 24/30 +2</text><text class="small" x="28" y="98">Pass: visible state</text>
+<rect class="hidden" x="218" y="42" width="38" height="36"/><rect class="hidden" x="262" y="42" width="38" height="36"/><rect class="hidden" x="306" y="42" width="38" height="36"/><text class="small" x="363" y="64">Enemy hand count</text>
+<rect x="144" y="91" width="354" height="88"/><text x="156" y="110">Opponent table · hidden except revealed cards</text><rect class="hidden" x="250" y="122" width="32" height="43"/><rect class="hidden" x="288" y="122" width="32" height="43"/>
+<rect x="144" y="191" width="354" height="88"/><text x="156" y="210">Your table · total 18 / target 21</text><rect class="field" x="250" y="222" width="32" height="43"/><text x="254" y="245">8♠</text><rect class="field" x="288" y="222" width="32" height="43"/><text x="290" y="245">10♥</text>
+<rect x="20" y="118" width="106" height="47"/><text x="28" y="138">Skill [A]</text><text class="small" x="28" y="154">Ready / cooldown</text><rect x="20" y="213" width="106" height="66"/><text x="28" y="236">[portrait] You</text><text x="28" y="257">HP 22/30 +1</text>
+<rect x="518" y="46" width="102" height="38"/><text x="529" y="70">Time 0:12</text><rect x="518" y="96" width="102" height="61"/><text x="527" y="120">Discard [E]</text><text class="small" x="527" y="140">Count: 4</text><rect x="518" y="215" width="102" height="64"/><text x="527" y="239">Deck [Q]</text><text class="small" x="527" y="258">Count: 18</text>
+<rect class="field" x="198" y="295" width="40" height="53"/><text x="202" y="320">A♥</text><rect class="selected" x="245" y="288" width="40" height="53"/><text x="249" y="313">6♣</text><rect class="field" x="292" y="295" width="40" height="53"/><text x="296" y="320">9♦</text><text class="small" x="349" y="315">Your hand · 1–9</text><rect class="button" x="518" y="304" width="102" height="33"/><text x="531" y="325">Pass [R]</text></svg>
+<p>Centralne stoły mogą być pochylone perspektywicznie. Przeciąganie kart lub skróty W/E + numer karty. Odrzucenie akcji daje komunikat; suma przeciwnika pozostaje ukryta.</p></article>
+
+<article id="s07"><h2>07 · Pause / menu meczu</h2>
+<svg viewBox="0 0 640 360" role="img" aria-label="Przyciemniony mecz i centralny dialog z Resume, Surrender, Leave oraz ostrzeżeniem online">
+<rect class="shade" x="20" y="20" width="600" height="320"/><text x="35" y="43">[ match remains visible behind overlay ]</text><rect class="field" x="160" y="58" width="320" height="247"/><text class="title" x="320" y="93" text-anchor="middle">Match menu</text><text x="320" y="119" text-anchor="middle">Online: the match is still running.</text>
+<rect class="selected" x="205" y="143" width="230" height="34"/><text x="320" y="165" text-anchor="middle">Resume (Esc)</text><rect class="button" x="205" y="187" width="230" height="34"/><text x="320" y="209" text-anchor="middle">Surrender…</text><rect class="button" x="205" y="231" width="230" height="34"/><text x="320" y="253" text-anchor="middle">Leave…</text><text class="small" x="320" y="287" text-anchor="middle">Confirmation: Cancel / Confirm surrender</text></svg>
+<p>Offline: tytuł Paused i zatrzymana symulacja. Online: ostrzeżenie o trwającej grze. Poddanie i wyjście online pokazują potwierdzenie; domyślny fokus na Cancel.</p></article>
+
+<article id="s08"><h2>08 · Match Result</h2>
+<svg viewBox="0 0 640 360" role="img" aria-label="Wynik na środku nad przyczyną i rankingiem, przyciski dalszej akcji na dole nakładki">
+<rect class="shade" x="20" y="20" width="600" height="320"/><rect class="field" x="120" y="58" width="400" height="245"/><text class="title" x="320" y="105" text-anchor="middle">WIN / LOSS / DRAW</text><rect x="284" y="122" width="72" height="55"/><text class="small" x="320" y="153" text-anchor="middle">[ portrait ]</text>
+<text x="320" y="202" text-anchor="middle">Reason: opponent defeated / forfeit / …</text><text x="320" y="226" text-anchor="middle">Ranked only: rating before → after · rank</text><rect class="button" x="148" y="251" width="168" height="31"/><text x="232" y="271" text-anchor="middle">Play again / Back to lobby</text><rect class="button" x="332" y="251" width="160" height="31"/><text x="412" y="271" text-anchor="middle">Leave</text></svg>
+<p>Wynik z sesji, nigdy z przykładowych danych makiety. Ponowna gra offline powtarza zestawienie; online powrót do lobby. Rating ukryty, gdy nie dotyczy.</p></article>
+
+<article id="s09"><h2>09 · Guide</h2>
+<svg viewBox="0 0 640 360" role="img" aria-label="Tytuł i przewijany przewodnik z regułami i klawiszami, Back na dole">
+<text class="title" x="48" y="48">How to play</text><rect class="field" x="48" y="72" width="544" height="222"/><text x="66" y="97">Goal: defeat your opponent. Target table value: 21.</text><text x="66" y="125">Q Draw · W Play · E Discard · R Pass</text><text x="66" y="153">A / S / F / G Skills · 1–9 Select card · Esc Cancel / Menu</text><text x="66" y="181">♠ Damage · ♥ Heal · ♣ Break armor · ♦ Armor</text><text x="66" y="209">Card values · rounds · cooldowns · hidden information</text><text x="66" y="237">Passing locks actions and shortens the remaining round.</text><text x="66" y="265">Online menu does not pause the match.</text><rect x="582" y="78" width="5" height="86"/><rect class="button" x="48" y="312" width="110" height="25"/><text x="61" y="329">Back (Esc)</text></svg>
+<p>Krótka instrukcja z sekcjami i możliwością przewijania; wartości spójne z aktualnymi regułami. Sterowanie dostępne także bez przeciągania kart.</p></article>
+
+<article id="s10"><h2>10 · Options</h2>
+<svg viewBox="0 0 640 360" role="img" aria-label="Ustawienia w centralnej kolumnie: fullscreen, suwak głośności i adres serwera, błąd i Back">
+<text class="title" x="48" y="48">Options</text><text x="88" y="101">Fullscreen</text><rect class="field" x="470" y="84" width="24" height="24"/><text x="476" y="101">✓</text><text x="88" y="145">Master volume</text><rect x="285" y="133" width="209" height="10"/><rect class="button" x="422" y="128" width="12" height="20"/><text x="514" y="145">70%</text><text x="88" y="192">Server address</text><rect class="field" x="88" y="205" width="464" height="33"/><text x="100" y="227">https://[server-host]</text><text class="small" x="88" y="263">[ Validation message / changes saved ]</text><rect class="button" x="48" y="312" width="110" height="25"/><text x="61" y="329">Back (Esc)</text></svg>
+<p>Zmiany zapisywane na bieżąco. URL wymaga http(s). Zmiana serwera usuwa poprzednią sesję konta; niepoprawny adres ma widoczny komunikat.</p></article>
+
+<article id="s11"><h2>11 · Log In</h2>
+<svg viewBox="0 0 640 360" role="img" aria-label="Centralny formularz email i hasło, Log in i Create account, miejsce na błąd oraz Back">
+<text class="title" x="320" y="48" text-anchor="middle">Log in</text><text class="small" x="320" y="69" text-anchor="middle">Server: [configured address]</text><text x="180" y="103">Email</text><rect class="field" x="180" y="111" width="280" height="30"/><text x="191" y="132">player@example.com</text><text x="180" y="164">Password</text><rect class="field" x="180" y="172" width="280" height="30"/><text x="191" y="193">••••••••••</text><rect class="button" x="180" y="222" width="130" height="32"/><text x="218" y="243">Log in</text><rect class="button" x="320" y="222" width="140" height="32"/><text x="342" y="243">Create account</text><text class="small" x="180" y="280">[ Invalid credentials / network error ]</text><rect class="button" x="48" y="312" width="110" height="25"/><text x="61" y="329">Back (Esc)</text></svg>
+<p>W trakcie żądania stan Loading bez powtórnego wysyłania. Niepotwierdzony email prowadzi do S13. Hasło nie jest utrwalane.</p></article>
+
+<article id="s12"><h2>12 · Register</h2>
+<svg viewBox="0 0 640 360" role="img" aria-label="Formularz rejestracji z czterema polami, wymaganiami hasła i przyciskiem utworzenia konta">
+<text class="title" x="320" y="38" text-anchor="middle">New account</text><text x="180" y="66">Username</text><rect class="field" x="180" y="73" width="280" height="25"/><text x="191" y="91">[2–16 characters]</text><text x="180" y="116">Email</text><rect class="field" x="180" y="123" width="280" height="25"/><text x="191" y="141">player@example.com</text><text x="180" y="166">Password</text><rect class="field" x="180" y="173" width="280" height="25"/><text x="191" y="191">••••••••••</text><text x="180" y="216">Repeat password</text><rect class="field" x="180" y="223" width="280" height="25"/><text x="191" y="241">••••••••••</text><text class="small" x="180" y="266">Password requirements / field validation message</text><rect class="button" x="180" y="278" width="280" height="28"/><text x="320" y="297" text-anchor="middle">Create account</text><rect class="button" x="48" y="320" width="110" height="25"/><text x="61" y="337">Back (Esc)</text></svg>
+<p>Etykiety stale widoczne; wymagania hasła zgodne z serwerem. Niezgodne hasła pozostawiają formularz; sukces otwiera potwierdzenie emaila.</p></article>
+
+<article id="s13"><h2>13 · Confirm Email</h2>
+<svg viewBox="0 0 640 360" role="img" aria-label="Informacja o wysłanym kodzie, email i sześciocyfrowy kod, Confirm i ponowne wysłanie">
+<text class="title" x="320" y="48" text-anchor="middle">Confirm your email</text><text class="small" x="320" y="73" text-anchor="middle">Enter the 6-digit code sent to your email.</text><text x="180" y="109">Email</text><rect class="field" x="180" y="117" width="280" height="30"/><text x="191" y="138">player@example.com</text><text x="180" y="172">Code</text><rect class="field" x="180" y="180" width="280" height="30"/><text x="191" y="201">[ six digits ]</text><rect class="button" x="180" y="228" width="130" height="32"/><text x="218" y="249">Confirm</text><rect class="button" x="320" y="228" width="140" height="32"/><text x="333" y="249">Resend confirmation</text><text class="small" x="180" y="283">[ Code invalid / expired / new code sent ]</text><rect class="button" x="48" y="312" width="110" height="25"/><text x="61" y="329">Back (Esc)</text></svg>
+<p>Adres przejęty z rejestracji/logowania. Ponowne wysłanie respektuje ograniczenia serwera. Sukces potwierdza i loguje konto, po czym otwiera lobby.</p></article>
+
+<article id="s14"><h2>14 · Lobby</h2>
+<svg viewBox="0 0 640 360" role="img" aria-label="Nazwa i status połączenia u góry, wybór rycerza, Ranked i Casual, panel prywatnego meczu, Back i Profile">
+<text class="title" x="320" y="38" text-anchor="middle">Online</text><text x="320" y="61" text-anchor="middle">Player: [username] · [rank / rating]</text><text class="small" x="320" y="84" text-anchor="middle">● Connected / Connecting / Reconnecting</text><rect x="148" y="99" width="344" height="34"/><text x="165" y="121">Knight: ◀ Spyglass Knight · 30 HP ▶</text><rect class="button" x="148" y="148" width="162" height="33"/><text x="186" y="170">Ranked match</text><rect class="button" x="330" y="148" width="162" height="33"/><text x="367" y="170">Casual match</text><rect x="148" y="197" width="344" height="103"/><text x="166" y="219">Private match</text><rect class="button" x="166" y="229" width="308" height="26"/><text x="238" y="247">Create private match</text><rect class="field" x="166" y="264" width="208" height="26"/><text x="176" y="282">Invite code: [code]</text><rect class="button" x="384" y="264" width="90" height="26"/><text x="415" y="282">Join</text><rect class="button" x="48" y="320" width="110" height="25"/><text x="61" y="337">Back (Esc)</text><text class="small" x="180" y="337">[ status / error ]</text><rect class="button" x="482" y="320" width="110" height="25"/><text x="513" y="337">Profile</text></svg>
+<p>Dane profilu są rzeczywiste. Oczekiwanie zastępuje panel trybów widokiem S15; nie można dołączyć do dwóch trybów naraz.</p></article>
+
+<article id="s15"><h2>15 · Searching / private waiting</h2>
+<svg viewBox="0 0 640 360" role="img" aria-label="Centralny status oczekiwania, timer albo kod prywatny, wskaźnik animacji i Cancel">
+<text class="title" x="320" y="83" text-anchor="middle">Searching ranked</text><text x="320" y="115" text-anchor="middle">Elapsed: 0:12</text><rect x="251" y="142" width="28" height="38"/><rect class="selected" x="287" y="138" width="28" height="38"/><rect x="323" y="142" width="28" height="38"/><rect x="359" y="142" width="28" height="38"/><text x="320" y="213" text-anchor="middle">The match starts when an opponent is found.</text><text class="small" x="320" y="240" text-anchor="middle">Private variant: Invite code [ABC234] · Copied · expires in 10 min</text><rect class="button" x="240" y="268" width="160" height="34"/><text x="320" y="290" text-anchor="middle">Cancel (Esc)</text></svg>
+<p>Ten sam układ dla Ranked/Casual i oczekiwania na kod prywatny. Animacja nie sugeruje procentu postępu. Tylko zdarzenie serwera otwiera mecz.</p></article>
+
+<article id="s16"><h2>16 · Profile</h2>
+<svg viewBox="0 0 640 360" role="img" aria-label="Nazwa i ranga u góry, statystyki, lista ostatnich wyników, Back i Log out na dole">
+<text class="title" x="320" y="40" text-anchor="middle">[username]</text><text x="320" y="65" text-anchor="middle">[rank] · [display rating]</text><rect x="88" y="82" width="464" height="42"/><text x="110" y="108">Ranked W [n] · L [n] · D [n]       All matches [n]</text><text x="88" y="150">Recent matches · latest 20</text><rect x="88" y="162" width="464" height="30"/><text x="100" y="182">Win     vs [opponent]     Spyglass / Diamond     +[n]</text><rect x="88" y="200" width="464" height="30"/><text x="100" y="220">Loss    vs [opponent]     Ace / Spyglass             −[n]</text><rect x="88" y="238" width="464" height="30"/><text x="100" y="258">Draw   vs [opponent]     Diamond / Ace             —</text><text class="small" x="88" y="292">Alternative states: Loading / No matches yet / Error + retry</text><rect class="button" x="48" y="312" width="110" height="25"/><text x="61" y="329">Back (Esc)</text><rect class="button" x="482" y="312" width="110" height="25"/><text x="512" y="329">Log out</text></svg>
+<p>Lista przewijana; liczby są przykładami układu. W/L/D dotyczą ranked, liczba meczów wszystkich trybów. Back wraca do lobby; Log out do menu.</p></article>
+</div>
+<footer><a href="index.html">Dokumentacja projektowa</a> · <a href="index.html#specyfikacja">Zakres i odbiór</a> · <a href="diagramy.html">Diagramy</a> · <a href="index.html#style-guide">Przewodnik stylów</a>. Makiety opisują strukturę i hierarchię elementów interfejsu.</footer>
+</main></body></html>

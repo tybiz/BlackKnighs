@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Dokumentacja projektowa gry Black Knights: wymagania, przepływy użytkownika, nawigacja, makiety, przewodnik stylów.">
+<title>Black Knights — dokumentacja projektowa</title>
+<style>
+:root{--ink:#172b4d;--muted:#526379;--line:#dce3eb;--paper:#fff;--accent:#9c7723;--blue:#245e9e}*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:28px}body{margin:0;background:#edf1f5;color:var(--ink);font:16px/1.7 "Segoe UI",Arial,sans-serif}a{color:var(--blue);text-underline-offset:3px}a:hover{color:#143b68}a:focus-visible,button:focus-visible{outline:3px solid #9c7723;outline-offset:4px}.layout{display:grid;grid-template-columns:240px minmax(0,1fr);max-width:1540px;margin:auto}.sidebar{position:sticky;top:0;height:100vh;padding:36px 22px;background:#172b4d;color:white}.brand{display:block;font-size:21px;font-weight:700;line-height:1.2;letter-spacing:.03em}.sidebar small{display:block;margin-top:10px;color:#bac9da}.sidebar nav{display:grid;gap:7px;margin-top:32px}.sidebar nav a{color:#e2eaf4;padding:9px 10px;text-decoration:none;border-radius:5px;font-size:14px}.sidebar nav a:hover{background:#2d4262}.sidebar .helper{margin-top:32px;border-top:1px solid #405573;padding-top:20px;font-size:12px;color:#bac9da}.content{min-width:0;padding:32px}.cover,.chapter{background:var(--paper);padding:44px 48px;margin-bottom:24px;border:1px solid var(--line);border-radius:10px}.cover{border-top:5px solid var(--accent);padding-top:38px}.eyebrow{font-size:12px;text-transform:uppercase;letter-spacing:.15em;font-weight:700;color:#6d603e}.cover h1{font-size:44px;line-height:1.08;letter-spacing:-.025em;margin:14px 0 16px}.subtitle{font-size:22px;color:var(--muted);margin:0 0 26px}.cover .lead{max-width:780px}.metadata{display:flex;flex-wrap:wrap;gap:12px 24px;border-top:1px solid var(--line);padding-top:18px;margin-top:24px;font-size:13px;color:var(--muted)}.actions{display:flex;flex-wrap:wrap;gap:10px;margin:24px 0 0}.actions a,.actions button{font:inherit;font-size:14px;border:1px solid #bccbda;border-radius:5px;background:#fff;color:var(--ink);padding:8px 14px;text-decoration:none;cursor:pointer}.actions .primary{background:var(--ink);color:#fff;border-color:var(--ink)}h2{font-size:29px;line-height:1.25;margin:0 0 24px}h3{font-size:21px;line-height:1.35;margin:32px 0 12px}h4{font-size:17px;line-height:1.4;margin:25px 0 10px}p{margin:12px 0}code{font:13px/1.6 Consolas,monospace;background:#edf2f7;padding:2px 5px;border-radius:3px;overflow-wrap:anywhere}li{margin:9px 0}ol,ul{padding-left:24px}.table-wrap{width:100%;overflow-x:auto;margin:18px 0 22px}table{border-collapse:collapse;width:100%;font-size:14px;line-height:1.55}th{background:#edf2f7;text-align:left;font-weight:650}th,td{border:1px solid var(--line);padding:10px 12px;vertical-align:top}tbody tr:nth-child(even){background:#fafbfd}.contents-list{display:grid;gap:0;margin:20px 0}.contents-list a{display:flex;gap:18px;align-items:baseline;justify-content:space-between;border-bottom:1px solid var(--line);padding:13px 0;text-decoration:none;font-weight:600}.contents-list span{font-size:13px;color:var(--muted);font-weight:400}.flow{margin:22px 0 16px;padding:14px;border:1px solid var(--line);border-radius:6px;background:#fff}.flow img{display:block;width:100%;height:auto;max-height:1150px;object-fit:contain}.flow figcaption{font-size:12px;color:var(--muted);text-align:center;padding-top:10px}.wireframes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:24px}.wireframes article{border:1px solid var(--line);border-radius:5px;padding:14px;scroll-margin-top:20px}.wireframes article h2{font-size:16px;margin:0 0 10px}.wireframes article p{font-size:13px;line-height:1.55;color:var(--muted);margin:10px 0 0}.wireframes svg{display:block;width:100%;height:auto;background:#fafafa;border:1px solid #777}.wireframes svg text{font:12px system-ui,sans-serif;fill:#222}.wireframes svg .title{font-size:22px;font-weight:700}.wireframes svg .small{font-size:10px}.wireframes svg rect{fill:#e7e7e7;stroke:#777;stroke-width:1}.wireframes svg .button{fill:#ccc;stroke:#444}.wireframes svg .field{fill:#fff}.wireframes svg .selected{fill:#ddd;stroke:#111;stroke-width:2}.wireframes svg .shade{fill:#ddd;stroke:none}.wireframes svg .line{stroke:#999}.wireframes svg .hidden{fill:#bbb;stroke:#666}.footnote{font-size:13px;color:var(--muted)}footer{text-align:center;padding:12px 0 30px;font-size:12px;color:var(--muted)}
+@media(max-width:1100px){.layout{grid-template-columns:195px minmax(0,1fr)}.sidebar{padding:26px 14px}.content{padding:20px}.cover,.chapter{padding:32px}.wireframes{grid-template-columns:1fr}}@media(max-width:760px){.layout{display:block}.sidebar{position:static;height:auto;padding:20px}.sidebar nav{display:flex;flex-wrap:wrap;gap:3px;margin-top:14px}.sidebar .helper{display:none}.content{padding:12px}.cover,.chapter{padding:24px 18px}.cover h1{font-size:36px}.contents-list a{display:block}.contents-list span{display:block;margin-top:4px}table{font-size:12px}th,td{padding:8px}}
+@media print{@page{size:A4;margin:16mm 14mm}html{scroll-behavior:auto}body{background:white;color:#172b4d;font-size:10pt;line-height:1.45}.layout{display:block;max-width:none}.sidebar,.actions,.screen-only,footer{display:none!important}.content{padding:0}.cover,.chapter{border:0;border-radius:0;padding:0;margin:0}.cover{padding:12mm 0;break-after:page}.cover h1{font-size:36pt}.subtitle{font-size:18pt}.chapter{break-before:page}h2{font-size:21pt;margin-bottom:7mm}h3{font-size:14pt;margin-top:6mm;break-after:avoid}h4{font-size:11pt;break-after:avoid}p{orphans:3;widows:3}table{font-size:8pt;line-height:1.35}thead{display:table-header-group}tr{break-inside:avoid}th,td{padding:2mm}.table-wrap{overflow:visible;margin:4mm 0}code{font-size:8pt}.flow{break-inside:avoid;padding:2mm;margin:4mm 0}.flow img{max-height:205mm;width:100%;object-fit:contain}.flow figcaption{font-size:8pt}#przeplywy h3{break-before:page}.wireframes{display:block}.wireframes article{break-inside:avoid;margin:0 0 5mm;padding:3mm}.wireframes svg{max-height:64mm}.wireframes article h2{font-size:11pt}.wireframes article p{font-size:8pt}a{color:inherit;text-decoration:none}.contents-list a{padding:3mm 0}.metadata,.footnote{font-size:9pt}}
+</style></head><body id="top">
+<div class="layout"><aside class="sidebar" aria-label="Nawigacja dokumentacji"><span class="brand">BLACK<br>KNIGHTS</span><small>Dokumentacja projektowa<br>Wydanie końcowe · 1.0</small><nav><a href="#top">Strona tytułowa</a><a href="#specyfikacja">01 · Specyfikacja</a><a href="#przeplywy">02 · Przepływy i nawigacja</a><a href="#makiety">03 · Makiety ekranów</a><a href="#style-guide">04 · Przewodnik stylów</a></nav><p class="helper">Wydruk i zapis do PDF: Ctrl+P.<br>Grafiki można otworzyć osobno, aby obejrzeć je w pełnym rozmiarze.</p></aside>
+<main class="content"><header class="cover"><span class="eyebrow">Gra karciana 1 na 1 · desktop · Windows</span><h1>Black Knights</h1><p class="subtitle">Dokumentacja projektowa</p><p class="lead">Specyfikacja funkcjonalna i projekt interfejsu gry karcianej inspirowanej blackjackiem. Dokument określa zakres realizacji, reguły rozgrywki, ścieżki użytkownika, strukturę ekranów, standard wizualny i kryteria odbioru.</p><div class="metadata"><span>Wersja <strong>1.0 — wydanie końcowe</strong></span><span>Data <strong>25.11.2026</strong></span><span>Dokumentacja <strong>PL</strong> · Interfejs <strong>EN</strong></span></div>
+<div class="actions"><button class="primary" type="button" onclick="window.print()">Drukuj / zapisz PDF</button><a href="diagramy.html">Diagramy osobno</a><a href="wireframes.html">Makiety osobno</a></div>
+<h3>Spis treści</h3><div class="contents-list"><a href="#specyfikacja">01 · Specyfikacja projektu <span>Cel, zakres, funkcje, reguły i odbiór</span></a><a href="#przeplywy">02 · Przepływy użytkownika i nawigacja <span>6 diagramów ze ścieżkami i decyzjami</span></a><a href="#makiety">03 · Makiety ekranów <span>Układ wszystkich 16 widoków</span></a><a href="#style-guide">04 · Przewodnik stylów <span>Kolory, typografia, ikony i komponenty</span></a></div></header>
+<section id="specyfikacja" class="chapter"><h2 id="spec-1">Black Knights — zakres i wymagania</h2>
+<h3 id="spec-2">1. Cel i odbiorcy</h3>
+<p>Black Knights to desktopowa gra karciana 1 na 1, inspirowana blackjackiem i osadzona w świecie średniowiecznych rycerzy. Gracze jednocześnie dobierają, zagrywają i odrzucają karty, używają umiejętności oraz pasują. Celem jest pokonanie przeciwnika przez utratę jego punktów zdrowia. Wynik rundy zależy od wartości kart względem celu 21, kolorów kart i właściwości rycerza.</p>
+<p>Gra oferuje trening z botami bez konta, krótką kampanię offline oraz rozgrywkę online: rankingową, nierankingową i prywatną. Główny odbiorca to gracz komputerowy korzystający z myszy i klawiatury. Referencyjna platforma odbioru: Windows, Godot 4.6 z C#; interfejs 16:9, minimum 1280×720. Wersja mobilna i przeglądarkowa nie należą do zakresu.</p>
+<h3 id="spec-3">2. Zakres realizacji</h3>
+<p><strong>Zakres podstawowy</strong> obejmuje 16 widoków z tabeli w sekcji 5, trzech grywalnych rycerzy, szybką grę z botem, liniową kampanię opartą na danych, konto online, lobby, matchmaking, prywatny pojedynek, profil i ostatnie 20 meczów, ustawienia oraz instrukcję gry. Wszystkie postacie są dostępne od początku.</p>
+<p>Realizacja wykorzystuje rozdzielone warstwy logiki gry, komunikacji, backendu i prezentacji. Zakres funkcjonalny oraz warunki odbioru określono poniżej.</p>
+<div class="table-wrap"><table><thead><tr><th scope="col">Obszar</th><th scope="col">Zakres</th></tr></thead><tbody>
+<tr><td>Szybka gra, konto, lobby, mecz, profil, ustawienia</td><td>Pełne ścieżki użytkownika opisane wymaganiami F01–F15</td></tr>
+<tr><td>Kampania</td><td>Liniowy wybór etapu, fabuła, pojedynek z botem, lokalny zapis i komunikat ukończenia; epizod „Ambush on the road” z goblinem</td></tr>
+<tr><td>Rozbudowa kampanii</td><td>Kolejne rozdziały definiowane przez dane; pełna sześcioczęściowa historia poza zakresem podstawowym</td></tr>
+<tr><td>Powtórki i obserwowanie</td><td>Obsługa w warstwie bibliotek i backendu; osobne ekrany poza zakresem podstawowym</td></tr>
+<tr><td>Odzyskiwanie hasła, edycja/usunięcie konta</td><td>Obsługa przez API; dodatkowe formularze poza zakresem 16 widoków</td></tr>
+<tr><td>Mapa kampanii, ekwipunek, płatności, czat, rankingi globalne</td><td>Poza zakresem podstawowym</td></tr>
+</tbody></table></div>
+<p>Zakres obejmuje również potwierdzenie opuszczenia aktywnego meczu online, stan zakończenia kampanii, obsługę błędu zapisu postępu, czytelne komunikaty oraz ponowne wysłanie kodu potwierdzającego. Funkcje te wykorzystują formularze i nakładki wskazane w katalogu ekranów.</p>
+<h3 id="spec-4">3. Reguły i dane rozgrywki</h3>
+<h4 id="spec-5">3.1. Przebieg meczu</h4>
+<p>Każdy gracz ma własną talię, rękę, stół, stos odrzuconych kart, HP i pancerz. Na początku otrzymuje dwie karty na rękę; od drugiej rundy otrzymuje jedną dodatkową. Karta otrzymana przy pełnej ręce trafia do odrzuconych. Dobranie na żądanie przy pełnej ręce jest odrzucane.</p>
+<p>Runda kończy się po upływie czasu lub rzeczywistym pasie obu graczy. Po pasie nie można podejmować dalszych akcji w tej rundzie. Pierwszy pas skraca pozostały czas proporcjonalnie: <code>ceil(100 × pozostałe_ticki / 420)</code> ticków przy domyślnych ustawieniach. Przy połowie czasu daje to 2,5 s. Widoczny pas udawany nie jest rzeczywistym pasem. Po rozliczeniu stoły są opróżniane do stosów odrzuconych; pozostała ręka przechodzi dalej.</p>
+<p>Mecz kończy się przy HP ≤ 0, wyczerpaniu obu talii i rąk, limicie rund lub poddaniu. Przy wyczerpaniu kart i limicie wygrywa większe HP; równość oznacza remis. Szczególny przypadek równoczesnej śmierci rozlicza Core: większe przekroczenie celu przegrywa pierwsze, równe przekroczenie daje remis. Jednoczesne poddanie w tym samym ticku daje remis.</p>
+<h4 id="spec-6">3.2. Wartości referencyjne</h4>
+<p>Źródło: <a href="../BlackKnighs/content/rules/default.json">default.json</a>. Parametry pozostają konfigurowalne, nie mogą być zaszyte w UI.</p>
+<div class="table-wrap"><table><thead><tr><th scope="col">Parametr</th><th scope="col">Wartość</th></tr></thead><tbody>
+<tr><td>Częstotliwość symulacji / cel / limit rund</td><td>20 ticków/s / 21 / 50</td></tr>
+<tr><td>Runda / przerwa</td><td>21 s / 3 s</td></tr>
+<tr><td>Parametr skrócenia czasu po pasie</td><td>5 s, skalowane pozostałą częścią rundy</td></tr>
+<tr><td>Blokada po akcji</td><td>400 ms; dłuższa, jeżeli akcja ma większy globalny cooldown</td></tr>
+<tr><td>Cooldown dobierania / zagrywania / odrzucania</td><td>1,2 s / 1 s / 5 s</td></tr>
+<tr><td>Narastanie wartości kart</td><td>Od rundy 6: +1; runda 7: +2 itd.</td></tr>
+</tbody></table></div>
+<p>Karty 2–10 mają wartość nominalną, J/Q/K = 10, A = 1 lub 11. Core wybiera najwyższą możliwą sumę ≤ 21, a jeśli to niemożliwe — najmniejsze przekroczenie. Pasywy mogą zmieniać dostępne wartości. Dla gracza A i B podstawowe obrażenia przed efektami i mnożnikami wynoszą:</p>
+<div class="table-wrap"><table><thead><tr><th scope="col">Sytuacja</th><th scope="col">Obrażenia A</th><th scope="col">Obrażenia B</th></tr></thead><tbody>
+<tr><td>A ≤ B ≤ 21</td><td>B − A</td><td>0</td></tr>
+<tr><td>A &gt; 21, B ≤ 21</td><td>2 × (A − 21)</td><td>A − B</td></tr>
+<tr><td>A &gt; 21, B &gt; 21</td><td>A − 21</td><td>B − 21</td></tr>
+</tbody></table></div>
+<p>Dla odwrotnej kolejności graczy stosuje się regułę symetryczną; równe sumy ≤ 21 dają zero obrażeń bazowych. Przykłady: 18/20 → 2/0; 23/21 → 4/2; 23/25 → 2/4.</p>
+<p>Każda karta na stole wnosi efekt: ♦ +1 pancerza właścicielowi, ♣ −2 pancerza przeciwnikowi, ♠ 1 obrażenie przeciwnikowi, ♥ 1 leczenia właścicielowi. Najpierw aktualizuje się pancerz (minimum 0), następnie pochłania on obrażenia, potem rozlicza się HP i leczenie do maksimum. Niewykorzystany pancerz zostaje na kolejną rundę. Karty połączone zachowują wszystkie kolory składowe. Mnożniki obrażeń pochodzą z definicji rycerza, z zaokrągleniem w dół.</p>
+<div class="table-wrap"><table><thead><tr><th scope="col">Rycerz</th><th scope="col">HP / limit ręki</th><th scope="col">Wyróżnik</th></tr></thead><tbody>
+<tr><td>Spyglass</td><td>30 / 4</td><td>Peek: losowa karta stołu przeciwnika, raz na rundę; blokowane jego pasem</td></tr>
+<tr><td>Diamond</td><td>30 / 4</td><td>Merge: dwie karty z ręki łączone i umieszczane losowo w talii; cooldown 4 s</td></tr>
+<tr><td>Ace</td><td>25 / 4</td><td>As = 1/2/10/11; 10/J/Q/K mogą dodatkowo liczyć się jako 9</td></tr>
+</tbody></table></div>
+<p>Talie i umiejętności definiuje <a href="../BlackKnighs/content/knights">content/knights</a>; UI przedstawia parametry z danych.</p>
+<h4 id="spec-7">3.3. Informacje ukryte</h4>
+<p>Obaj gracze widzą postacie, HP, pancerz, liczbę kart ręki i stołu przeciwnika, liczbę odrzuconych kart oraz sygnał pasu. Właściciel widzi własną rękę, stół i jego sumę, licznik własnej talii oraz własne cooldowny. Karty i suma stołu przeciwnika pozostają ukryte poza kartami ujawnionymi umiejętnością. Zawartość stosu odrzuconych jest niedostępna bez odpowiedniej umiejętności. Dane niedozwolone nie mogą być przesyłane w widoku przeciwnika.</p>
+<h3 id="spec-8">4. Wymagania funkcjonalne</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col">ID</th><th scope="col">Wymaganie i warunek poprawnego działania</th></tr></thead><tbody>
+<tr><td>F01</td><td>Boot ładuje zawartość i próbuje przywrócić konto; niedostępny serwer nie blokuje gry offline. Błąd zawartości daje czytelny komunikat.</td></tr>
+<tr><td>F02</td><td>Quick match prowadzi przez wybór rycerza i bota do meczu; Back wraca bez uruchamiania sesji. Play again powtarza zestawienie.</td></tr>
+<tr><td>F03</td><td>Campaign otwiera pierwszy niewygrany epizod, wybór rycerza i fabułę. Zwycięstwo zapisuje ID epizodu lokalnie; porażka/remis nie zaliczają etapu. Po wszystkich etapach komunikat ukończenia i możliwość powtórzenia ostatniego.</td></tr>
+<tr><td>F04</td><td>Rejestracja: username 2–16 znaków, poprawny email, silne hasło zgodne z walidatorem serwera, zgodne powtórzenie hasła. Błędy przy polach; brak podwójnego wysłania.</td></tr>
+<tr><td>F05</td><td>Potwierdzenie emaila: sześciocyfrowy kod, przejęty adres email, błąd niepoprawnego/wygasłego kodu. Resend confirmation korzysta z istniejącego endpointu i respektuje limity serwera. Sukces otwiera lobby z sesją.</td></tr>
+<tr><td>F06</td><td>Logowanie: błędne dane pozostawiają formularz; niepotwierdzony email otwiera potwierdzenie. Wylogowanie usuwa lokalną sesję i wraca do menu.</td></tr>
+<tr><td>F07</td><td>Lobby pokazuje połączenie, rycerza i tryby Ranked/Casual. Oczekiwanie pokazuje czas oraz Cancel. Mecz startuje wyłącznie po komunikacie serwera, nie po lokalnym timerze.</td></tr>
+<tr><td>F08</td><td>Private: utworzenie wyświetla i kopiuje kod; dołączenie przyjmuje kod bez rozróżniania wielkości liter. Kod ma 6 znaków i ważność 10 min. Obsłużyć kod zły, wygasły, zużyty i własny.</td></tr>
+<tr><td>F09</td><td>Tylko jeden stan naraz: kolejka, oczekiwanie prywatne lub aktywny mecz. Cancel/Back zwalnia oczekiwanie po stronie serwera. Przy wyścigu Cancel–MatchFound obowiązuje rzeczywisty stan serwera.</td></tr>
+<tr><td>F10</td><td>Mecz pozwala dobrać, zagrać, odrzucić, spasować i użyć dostępnych umiejętności. Pokazuje cooldown, wybrane karty, niedostępność i przyczynę odrzucenia. UI nie rozlicza samodzielnie wyniku online.</td></tr>
+<tr><td>F11</td><td>Esc anuluje wybieranie celu, następnie otwiera menu meczu. Offline zatrzymuje symulację; online wyświetla informację, że gra trwa. Poddanie lub wyjście z aktywnego meczu online wymaga potwierdzenia skutku.</td></tr>
+<tr><td>F12</td><td>Po rozłączeniu próba powrotu do tego samego meczu; limit 30 s łącznie na gracza w meczu, liczony podczas braku jego wszystkich połączeń. Przekroczenie oznacza poddanie. UI pokazuje utratę łączności i stan próby.</td></tr>
+<tr><td>F13</td><td>Wynik: Win/Loss/Draw, przyczyna, ranking przed/po i ranga tylko gdy dotyczą meczu. Offline Play again, online Back to lobby. Brak ratingu nie jest prezentowany jako zero.</td></tr>
+<tr><td>F14</td><td>Profil: nazwa, ranga, rating, rankingowe W/L/D i liczba wszystkich meczów, ostatnie 20 wyników. W/L/D nie muszą sumować się do liczby wszystkich meczów. Pusta historia i błąd pobierania mają własne komunikaty.</td></tr>
+<tr><td>F15</td><td>Options: fullscreen, głośność główna i adres serwera http(s). Zmiany zapisywane lokalnie; zły URL blokuje zapis adresu. Zmiana serwera usuwa sesję poprzedniego serwera. Guide opisuje sterowanie, reguły i znaczenie kolorów kart.</td></tr>
+</tbody></table></div>
+<h3 id="spec-9">5. Katalog ekranów i interakcji</h3>
+<p>Numery identyfikują widoki w specyfikacji, diagramach i makietach. Nakładka jest traktowana jako widok, ale nie wymaga osobnej sceny aplikacji.</p>
+<div class="table-wrap"><table><thead><tr><th scope="col">ID / nazwa widoku</th><th scope="col">Zawartość i główne działanie</th></tr></thead><tbody>
+<tr><td>01 Boot</td><td>Logo, ładowanie, stan inicjalizacji → menu</td></tr>
+<tr><td>02 Main Menu</td><td>Quick match, Campaign, Online, Guide, Options, Quit; stan konta</td></tr>
+<tr><td>03 Character Select</td><td>Lista trzech rycerzy, HP, limit ręki, umiejętności/pasywy; wybór → bot lub fabuła</td></tr>
+<tr><td>04 Opponent Select</td><td>Boty z opisem; wybór → mecz offline</td></tr>
+<tr><td>05 Lore Stop</td><td>Rozdział, ilustracja, tekst, numer strony; Continue/Fight, Back</td></tr>
+<tr><td>06 Match</td><td>Ręka przeciwnika u góry, dwa stoły, własna ręka u dołu; HP po lewej, timer i stosy po prawej, umiejętności i Pass</td></tr>
+<tr><td>07 Pause</td><td>Nakładka Resume, Surrender, Leave; ostrzeżenie online i wariant potwierdzenia</td></tr>
+<tr><td>08 Match Result</td><td>Nakładka wyniku, przyczyna, rating warunkowo; ponowna gra/powrót</td></tr>
+<tr><td>09 Guide</td><td>Reguły i skróty klawiszowe, powrót do menu</td></tr>
+<tr><td>10 Options</td><td>Fullscreen, głośność, adres serwera, komunikat walidacji</td></tr>
+<tr><td>11 Log In</td><td>Email, hasło, Log in, Create account, Back; stan wysyłania/błędu</td></tr>
+<tr><td>12 Register</td><td>Username, email, hasło, powtórzenie, podpowiedź wymagań; Create account</td></tr>
+<tr><td>13 Confirm Email</td><td>Email, kod, Confirm, Resend confirmation, Back</td></tr>
+<tr><td>14 Lobby</td><td>Status połączenia, rycerz, Ranked/Casual, tworzenie/dołączanie prywatne, Profile</td></tr>
+<tr><td>15 Searching</td><td>Stan lobby: nazwa kolejki i czas albo kod prywatny; Cancel</td></tr>
+<tr><td>16 Profile</td><td>Ranga, statystyki, historia, Back, Log out</td></tr>
+</tbody></table></div>
+<p>Mysz: kliknięcie talii dobiera kartę; przeciągnięcie z ręki na stół zagrywa, na stos odrzuconych odrzuca; Merge pozwala wybrać dwie karty. Klawiatura: strzałki/Tab zmieniają fokus, Enter aktywuje; Q dobiera, W rozpoczyna zagrywanie, E odrzucanie, R pasuje, A/S/F/G wybierają umiejętności, 1–9 wskazują karty. Esc anuluje bieżący wybór lub zamyka nakładkę przed opuszczeniem widoku. Wszystkie dostępne skróty są widoczne w UI; wpisywanie w formularzach nie uruchamia akcji gry.</p>
+<h3 id="spec-10">6. Architektura i jakość wykonania</h3>
+<p>Zachować rozdział: <strong>Core</strong> — deterministyczne reguły i boty; <strong>Client</strong> — sesje lokalne, online i replay; <strong>Godot</strong> — prezentacja, wejście, animacja; <strong>API/Application/Infrastructure</strong> — konta, autorytatywny mecz, ranking i dane. Widoki wysyłają komendy i wyświetlają DTO; nie duplikują reguł. Umożliwia to zmianę frontendu bez przepisywania gry.</p>
+<p>REST obsługuje konta/profile/historię, SignalR <code>/hubs/game</code> obsługuje mecz i matchmaking. Postgres przechowuje konta i wyniki, Redis tokeny/kolejki/kody; lokalne <code>user://</code> ustawienia i kampanię. Dokładny kontrakt: <a href="../BlackKnighs/docs/server.md">docs/server.md</a>. Publiczne wdrożenie korzysta z HTTPS/WSS i konfiguracji sekretów poza kodem; danych logowania i tokenów nie umieszcza się w logach.</p>
+<p>Docelowo UI reaguje w następnej klatce, utrzymuje 60 FPS w 1280×720 na komputerze odbiorowym wskazanym przy przekazaniu i nie blokuje się podczas sieci/zapisu. Test wydajności: 10-minutowy mecz z botem i online, bez trwałych spadków poniżej 30 FPS; raport zawiera konfigurację komputera. Odświeżane są zmienione komponenty; brak migotania i utraty fokusu. Animacja nie opóźnia wykonywania komend ani zegara. Ważne informacje pozostają czytelne w 1280×720, 1920×1080 i 2560×1440.</p>
+<p>Serwer w obecnej architekturze przechowuje aktywne mecze w pamięci jednej instancji; restart przerywa je bez wyniku. Odtwarzanie po restarcie i skalowanie wielu instancji nie są objęte zakresem. UI musi wyjaśnić utratę meczu i umożliwić powrót do lobby.</p>
+<h3 id="spec-11">7. Kryteria odbioru i przekazanie</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col">ID</th><th scope="col">Scenariusz i oczekiwany rezultat</th></tr></thead><tbody>
+<tr><td>O01</td><td>Bez sieci: uruchomienie → Quick match → wybór → pełny mecz → wynik → ponowna gra; brak obowiązku logowania.</td></tr>
+<tr><td>O02</td><td>Kampania: wygrana → zamknięcie aplikacji → ponowne uruchomienie zachowuje zaliczenie; porażka nie zalicza etapu. Koniec wszystkich etapów jest widoczny. Błąd zapisu nie daje fałszywego potwierdzenia.</td></tr>
+<tr><td>O03</td><td>Nowe konto: walidacja formularza, kod z maila, błąd złego kodu, ponowna wysyłka, potwierdzenie → lobby; błędne logowanie nie kasuje emaila.</td></tr>
+<tr><td>O04</td><td>Dwa konta: Ranked i Casual startują przez serwer; Cancel usuwa oczekiwanie. Prywatny kod działa raz i wygasa; brak podwójnego meczu.</td></tr>
+<tr><td>O05</td><td>Porównanie widoków dwóch klientów: brak cudzej ręki i sumy; Peek ujawnia wyłącznie uprawnionemu graczowi. Odrzucona komenda nie zmienia kart.</td></tr>
+<tr><td>O06</td><td>Weryfikacja przykładów obrażeń z sekcji 3, efektów kolorów, cooldownów, blokady po pasie, skrócenia czasu i końca meczu.</td></tr>
+<tr><td>O07</td><td>Esc offline zatrzymuje timer; Esc online go nie zatrzymuje. Anulowanie potwierdzenia wyjścia zachowuje mecz; potwierdzenie skutkuje poddaniem.</td></tr>
+<tr><td>O08</td><td>Rozłączenie i powrót przed wykorzystaniem 30 s przywraca właściwy mecz; wyczerpanie limitu daje porażkę przez poddanie. Restart serwera daje komunikat i powrót do lobby.</td></tr>
+<tr><td>O09</td><td>Wynik ranked aktualizuje profil i historię; Casual/Private/remis nie zmienia ratingu zgodnie z regułą projektu. Pusta historia oraz brak serwera nie pokazują fikcyjnych danych.</td></tr>
+<tr><td>O10</td><td>Przejście wszystkich 16 widoków myszą i klawiaturą; brak pułapek fokusu, obciętych etykiet i istotnych komunikatów o niskim kontraście w trzech rozdzielczościach. Ustawienia przeżywają restart.</td></tr>
+</tbody></table></div>
+<p>Przekazanie wdrożenia obejmuje kod źródłowy, uruchamialny build Windows, instrukcję backendu i konfiguracji, raport odbioru O01–O10 oraz wyniki testów Core/Server/Client i integracyjnych na uruchomionym backendzie. Materiały projektowe obejmują niniejszą specyfikację, makiety, diagramy, style guide oraz zasoby z licencjami.</p>
+<h3 id="spec-12">8. Zasady interpretacji projektu</h3>
+<ol>
+<li>Wartości referencyjne reguł określa sekcja 3.2; zmiany balansu wprowadza się przez konfigurację danych, z zachowaniem zgodności widoków i instrukcji gry.</li>
+<li>Makiety określają strukturę ekranów, a przewodnik stylów — ich wygląd. Specyfikacja definiuje zachowanie aplikacji, warunki przejść i obsługę błędów.</li>
+<li>Rozgrywka online rozpoczyna się po <strong>MatchFound</strong>, w czasie wskazanym przez serwer.</li>
+<li>Play again offline powtarza bieżący pojedynek, także w kampanii. Online powrót prowadzi do lobby. Kolejny epizod wybiera się przez Campaign w menu.</li>
+<li>Podstawowy zakres interfejsu obejmuje 16 widoków. Rozszerzenie o mapę, odtwarzacz powtórek lub obserwatora stanowi odrębny etap projektu.</li>
+</ol></section>
+<section id="przeplywy" class="chapter"><h2 id="flow-1">Przepływy użytkownika i nawigacja</h2>
+<p>Numery S01–S16 odpowiadają katalogowi ekranów specyfikacji i makietom. W diagramach przepływu romb oznacza decyzję, prostokąt czynność, a zaokrąglony węzeł początek/koniec. Diagram nawigacji opisuje widoki, nie operacje serwera.</p>
+<h3 id="flow-2">1. Szybka gra offline</h3>
+<figure class="flow"><a href="diagramy/01-szybka-gra.svg" target="_blank" rel="noopener"><img src="diagramy/01-szybka-gra.svg" alt="Szybka gra offline"></a><figcaption>Szybka gra offline · <a href="diagramy/01-szybka-gra.svg" target="_blank" rel="noopener">Otwórz pełny rozmiar ↗</a></figcaption></figure>
+<p>Back z wyboru bota wraca do wyboru rycerza, z wyboru rycerza do menu. Esc w meczu otwiera nakładkę S07 i zatrzymuje wyłącznie sesję lokalną. Tryb nie wymaga połączenia ani konta.</p>
+<h3 id="flow-3">2. Konto i rozgrywka online</h3>
+<figure class="flow"><a href="diagramy/02-konto-i-online.svg" target="_blank" rel="noopener"><img src="diagramy/02-konto-i-online.svg" alt="Konto i rozgrywka online"></a><figcaption>Konto i rozgrywka online · <a href="diagramy/02-konto-i-online.svg" target="_blank" rel="noopener">Otwórz pełny rozmiar ↗</a></figcaption></figure>
+<p>Brak odpowiedzi i błędy nie mogą pozostawiać przycisku trwale zablokowanego. Podczas wysyłania formularz pozostaje widoczny. Cancel i równoczesne znalezienie meczu rozstrzyga serwer: jeżeli gracz jest już w meczu, aplikacja otwiera ten mecz.</p>
+<h3 id="flow-4">3. Prywatny pojedynek</h3>
+<figure class="flow"><a href="diagramy/03-prywatny-pojedynek.svg" target="_blank" rel="noopener"><img src="diagramy/03-prywatny-pojedynek.svg" alt="Prywatny pojedynek"></a><figcaption>Prywatny pojedynek · <a href="diagramy/03-prywatny-pojedynek.svg" target="_blank" rel="noopener">Otwórz pełny rozmiar ↗</a></figcaption></figure>
+<p>Kod: sześć znaków, ważny 10 minut, jednokrotny. Nie tworzy się dodatkowej kolejki rankingowej podczas oczekiwania prywatnego.</p>
+<h3 id="flow-5">4. Kampania i zapis postępu</h3>
+<figure class="flow"><a href="diagramy/04-kampania.svg" target="_blank" rel="noopener"><img src="diagramy/04-kampania.svg" alt="Kampania i zapis postępu"></a><figcaption>Kampania i zapis postępu · <a href="diagramy/04-kampania.svg" target="_blank" rel="noopener">Otwórz pełny rozmiar ↗</a></figcaption></figure>
+<p>Po powrocie do menu ponowne Campaign wybiera kolejny niewygrany etap. Zapis obejmuje zaliczone etapy. Stan ukończenia oraz obsługa błędu zapisu są częścią ścieżki użytkownika.</p>
+<h3 id="flow-6">5. Akcje, pauza i utrata połączenia</h3>
+<figure class="flow"><a href="diagramy/05-akcje-i-polaczenie.svg" target="_blank" rel="noopener"><img src="diagramy/05-akcje-i-polaczenie.svg" alt="Akcje, pauza i utrata połączenia"></a><figcaption>Akcje, pauza i utrata połączenia · <a href="diagramy/05-akcje-i-polaczenie.svg" target="_blank" rel="noopener">Otwórz pełny rozmiar ↗</a></figcaption></figure>
+<p>Esc podczas wyboru celu najpierw anuluje wybór. Limit powrotu to 30 s łącznie na mecz, a nie nowy limit przy każdym rozłączeniu. Gdy serwer utracił mecz po restarcie, aplikacja wyświetla ten stan i wraca do lobby; nie nadaje lokalnie wyniku.</p>
+<h3 id="flow-7">6. Diagram nawigacji — mapa widoków</h3>
+<figure class="flow"><a href="diagramy/06-nawigacja.svg" target="_blank" rel="noopener"><img src="diagramy/06-nawigacja.svg" alt="Diagram nawigacji — mapa widoków"></a><figcaption>Diagram nawigacji — mapa widoków · <a href="diagramy/06-nawigacja.svg" target="_blank" rel="noopener">Otwórz pełny rozmiar ↗</a></figcaption></figure>
+<p>Powroty pominięte dla czytelności diagramu:</p>
+<div class="table-wrap"><table><thead><tr><th scope="col">Widok</th><th scope="col">Back / Esc</th></tr></thead><tbody>
+<tr><td>03</td><td>02</td></tr>
+<tr><td>04</td><td>03</td></tr>
+<tr><td>05</td><td>Poprzednia strona; na pierwszej 02</td></tr>
+<tr><td>09, 10, 11</td><td>02; Options wcześniej waliduje adres</td></tr>
+<tr><td>12, 13</td><td>11</td></tr>
+<tr><td>14</td><td>02 po anulowaniu oczekiwania</td></tr>
+<tr><td>15</td><td>Anuluj kolejkę/pokój → 14</td></tr>
+<tr><td>16</td><td>14</td></tr>
+<tr><td>06</td><td>Anuluj cel lub otwórz 07; bez bezpośredniego wyjścia</td></tr>
+<tr><td>07</td><td>Zamknij nakładkę i wróć do 06</td></tr>
+<tr><td>08</td><td>Jawne przyciski wyniku; bez przypadkowego opuszczenia klawiszem akcji z meczu</td></tr>
+</tbody></table></div>
+<p>Po powrocie fokus trafia do kontrolki otwierającej dany widok, a po zamknięciu nakładki do poprzedniej aktywnej kontrolki. Formularze zachowują niesekretne dane po błędzie; hasła nie są zapisywane na dysku.</p></section>
+<section id="makiety" class="chapter"><h2>Makiety ekranów</h2><p>Makiety przedstawiają strukturę i hierarchię elementów wszystkich 16 widoków. Proporcja 16:9, siatka bazowa 640×360. Numeracja odpowiada katalogowi ekranów i diagramom nawigacji. Szarości oznaczają obszary układu; docelowe kolory i typografię określa przewodnik stylów.</p><p class="screen-only"><a href="wireframes.html">Otwórz makiety w większym podglądzie ↗</a></p><div class="wireframes"><article id="s01"><h2>01 · Boot</h2>
+<svg viewBox="0 0 640 360" role="img" aria-label="Logo pośrodku, stan ładowania poniżej, komunikat błędu u dołu">
+<rect x="220" y="60" width="200" height="82"/><text x="320" y="106" text-anchor="middle">[ coat of arms / logo ]</text>
+<text class="title" x="320" y="188" text-anchor="middle">BLACK KNIGHTS</text><rect x="180" y="216" width="280" height="12"/><rect class="button" x="180" y="216" width="180" height="12"/>
+<text x="320" y="254" text-anchor="middle">Loading game content…</text><text class="small" x="320" y="308" text-anchor="middle">On failure: message · Retry · Quit</text></svg>
+<p>Inicjalizacja treści i próba odtworzenia konta. Brak sieci pozwala przejść do menu; błędne dane gry wymagają komunikatu.</p></article>
+<article id="s02"><h2>02 · Main Menu</h2>
+<svg viewBox="0 0 640 360" role="img" aria-label="Tytuł, pionowe menu po lewej i ilustracja rycerza po prawej, status konta na dole">
+<text class="title" x="48" y="52">BLACK KNIGHTS</text><rect class="selected" x="48" y="82" width="240" height="30"/><text x="64" y="102">♠ Quick match</text>
+<rect x="48" y="120" width="240" height="30"/><text x="64" y="140">Campaign</text><rect x="48" y="158" width="240" height="30"/><text x="64" y="178">Online</text>
+<rect x="48" y="196" width="240" height="30"/><text x="64" y="216">Guide</text><rect x="48" y="234" width="240" height="30"/><text x="64" y="254">Options</text><rect x="48" y="272" width="240" height="30"/><text x="64" y="292">Quit</text>
+<rect x="340" y="82" width="250" height="220"/><text x="465" y="195" text-anchor="middle">[ knight / heraldry artwork ]</text><text class="small" x="48" y="332">Account: offline / logged in as [username]</text></svg>
+<p>Fokus na Quick match. Campaign może pokazać stan ukończenia z możliwością powtórzenia; Online otwiera logowanie albo lobby.</p></article>
+<article id="s03"><h2>03 · Character Select</h2>
+<svg viewBox="0 0 640 360" role="img" aria-label="Nagłówek, lista rycerzy po lewej, portret i opis wybranego po prawej">
+<text class="title" x="48" y="48">Choose your knight</text><rect class="selected" x="48" y="76" width="235" height="58"/><text x="62" y="100">Spyglass Knight · 30 HP</text><text class="small" x="62" y="119">Peek · hand limit 4</text>
+<rect x="48" y="144" width="235" height="58"/><text x="62" y="169">Diamond Knight · 30 HP</text><text class="small" x="62" y="188">Merge · hand limit 4</text><rect x="48" y="212" width="235" height="58"/><text x="62" y="237">Ace Knight · 25 HP</text><text class="small" x="62" y="256">Flexible values · hand limit 4</text>
+<rect x="316" y="76" width="276" height="124"/><text x="454" y="141" text-anchor="middle">[ selected knight / coat of arms ]</text><text x="316" y="227">Skill / passive description</text><text class="small" x="316" y="250">All knights available from the start.</text>
+<rect class="button" x="48" y="312" width="110" height="25"/><text x="61" y="329">Back (Esc)</text></svg>
+<p>Wybór aktywuje rycerza i prowadzi do wyboru bota albo fabuły kampanii. Docelowa oprawa może przedstawiać salę z sylwetkami rycerzy.</p></article>
+<article id="s04"><h2>04 · Opponent Select</h2>
+<svg viewBox="0 0 640 360" role="img" aria-label="Lista przeciwników z opisem i przyciskiem powrotu">
+<text class="title" x="48" y="48">Choose your opponent</text><text class="small" x="48" y="69">Quick match · offline</text>
+<rect class="selected" x="48" y="87" width="544" height="58"/><text x="64" y="111">Spyglass bot</text><text class="small" x="64" y="131">Knight, HP and play-style description from content</text>
+<rect x="48" y="155" width="544" height="58"/><text x="64" y="179">Diamond bot</text><text class="small" x="64" y="199">Knight, HP and play-style description from content</text><rect x="48" y="223" width="544" height="58"/><text x="64" y="247">Ace bot / other content-defined opponent</text><text class="small" x="64" y="267">List scrolls if more opponents are available</text>
+<rect class="button" x="48" y="312" width="110" height="25"/><text x="61" y="329">Back (Esc)</text></svg>
+<p>Lista wynika z danych botów; makieta pokazuje sposób rozmieszczenia. Wybór przeciwnika uruchamia lokalną sesję; Back wraca do rycerzy.</p></article>
+<article id="s05"><h2>05 · Lore Stop</h2>
+<svg viewBox="0 0 640 360" role="img" aria-label="Rozdział i tytuł u góry, ilustracja po lewej, tekst fabuły po prawej, nawigacja stron na dole">
+<text class="small" x="48" y="31">THE ROAD · CHAPTER</text><text class="title" x="48" y="61">The road to the Black Castle</text><rect x="48" y="85" width="244" height="201"/><text x="170" y="189" text-anchor="middle">[ scene illustration ]</text>
+<rect class="field" x="312" y="85" width="280" height="201"/><text x="330" y="112">Short narrative paragraph.</text><path class="line" d="M330 132H570 M330 151H570 M330 170H570 M330 189H550 M330 220H570 M330 239H552"/>
+<rect class="button" x="48" y="312" width="110" height="25"/><text x="61" y="329">Back (Esc)</text><text x="305" y="329">1 / 2</text><rect class="button" x="442" y="312" width="150" height="25"/><text x="458" y="329">Continue / Fight</text></svg>
+<p>Enter przechodzi dalej; na ostatniej stronie Fight. Esc wraca stronę wcześniej, a z pierwszej do menu. Grafika nie zastępuje tekstu fabuły.</p></article>
+<article id="s06"><h2>06 · Match</h2>
+<svg viewBox="0 0 640 360" role="img" aria-label="Ręka przeciwnika u góry, stoły pośrodku, własna ręka u dołu, HP i umiejętności po lewej, timer i stosy po prawej">
+<rect x="20" y="8" width="600" height="24"/><text x="32" y="24">[your knight] vs [opponent]</text><text x="480" y="24">Round 3</text><text x="566" y="24">Menu</text>
+<rect x="20" y="46" width="106" height="58"/><text x="28" y="66">[portrait] Enemy</text><text x="28" y="84">HP 24/30 +2</text><text class="small" x="28" y="98">Pass: visible state</text>
+<rect class="hidden" x="218" y="42" width="38" height="36"/><rect class="hidden" x="262" y="42" width="38" height="36"/><rect class="hidden" x="306" y="42" width="38" height="36"/><text class="small" x="363" y="64">Enemy hand count</text>
+<rect x="144" y="91" width="354" height="88"/><text x="156" y="110">Opponent table · hidden except revealed cards</text><rect class="hidden" x="250" y="122" width="32" height="43"/><rect class="hidden" x="288" y="122" width="32" height="43"/>
+<rect x="144" y="191" width="354" height="88"/><text x="156" y="210">Your table · total 18 / target 21</text><rect class="field" x="250" y="222" width="32" height="43"/><text x="254" y="245">8♠</text><rect class="field" x="288" y="222" width="32" height="43"/><text x="290" y="245">10♥</text>
+<rect x="20" y="118" width="106" height="47"/><text x="28" y="138">Skill [A]</text><text class="small" x="28" y="154">Ready / cooldown</text><rect x="20" y="213" width="106" height="66"/><text x="28" y="236">[portrait] You</text><text x="28" y="257">HP 22/30 +1</text>
+<rect x="518" y="46" width="102" height="38"/><text x="529" y="70">Time 0:12</text><rect x="518" y="96" width="102" height="61"/><text x="527" y="120">Discard [E]</text><text class="small" x="527" y="140">Count: 4</text><rect x="518" y="215" width="102" height="64"/><text x="527" y="239">Deck [Q]</text><text class="small" x="527" y="258">Count: 18</text>
+<rect class="field" x="198" y="295" width="40" height="53"/><text x="202" y="320">A♥</text><rect class="selected" x="245" y="288" width="40" height="53"/><text x="249" y="313">6♣</text><rect class="field" x="292" y="295" width="40" height="53"/><text x="296" y="320">9♦</text><text class="small" x="349" y="315">Your hand · 1–9</text><rect class="button" x="518" y="304" width="102" height="33"/><text x="531" y="325">Pass [R]</text></svg>
+<p>Centralne stoły mogą być pochylone perspektywicznie. Przeciąganie kart lub skróty W/E + numer karty. Odrzucenie akcji daje komunikat; suma przeciwnika pozostaje ukryta.</p></article>
+<article id="s07"><h2>07 · Pause / menu meczu</h2>
+<svg viewBox="0 0 640 360" role="img" aria-label="Przyciemniony mecz i centralny dialog z Resume, Surrender, Leave oraz ostrzeżeniem online">
+<rect class="shade" x="20" y="20" width="600" height="320"/><text x="35" y="43">[ match remains visible behind overlay ]</text><rect class="field" x="160" y="58" width="320" height="247"/><text class="title" x="320" y="93" text-anchor="middle">Match menu</text><text x="320" y="119" text-anchor="middle">Online: the match is still running.</text>
+<rect class="selected" x="205" y="143" width="230" height="34"/><text x="320" y="165" text-anchor="middle">Resume (Esc)</text><rect class="button" x="205" y="187" width="230" height="34"/><text x="320" y="209" text-anchor="middle">Surrender…</text><rect class="button" x="205" y="231" width="230" height="34"/><text x="320" y="253" text-anchor="middle">Leave…</text><text class="small" x="320" y="287" text-anchor="middle">Confirmation: Cancel / Confirm surrender</text></svg>
+<p>Offline: tytuł Paused i zatrzymana symulacja. Online: ostrzeżenie o trwającej grze. Poddanie i wyjście online pokazują potwierdzenie; domyślny fokus na Cancel.</p></article>
+<article id="s08"><h2>08 · Match Result</h2>
+<svg viewBox="0 0 640 360" role="img" aria-label="Wynik na środku nad przyczyną i rankingiem, przyciski dalszej akcji na dole nakładki">
+<rect class="shade" x="20" y="20" width="600" height="320"/><rect class="field" x="120" y="58" width="400" height="245"/><text class="title" x="320" y="105" text-anchor="middle">WIN / LOSS / DRAW</text><rect x="284" y="122" width="72" height="55"/><text class="small" x="320" y="153" text-anchor="middle">[ portrait ]</text>
+<text x="320" y="202" text-anchor="middle">Reason: opponent defeated / forfeit / …</text><text x="320" y="226" text-anchor="middle">Ranked only: rating before → after · rank</text><rect class="button" x="148" y="251" width="168" height="31"/><text x="232" y="271" text-anchor="middle">Play again / Back to lobby</text><rect class="button" x="332" y="251" width="160" height="31"/><text x="412" y="271" text-anchor="middle">Leave</text></svg>
+<p>Wynik z sesji, nigdy z przykładowych danych makiety. Ponowna gra offline powtarza zestawienie; online powrót do lobby. Rating ukryty, gdy nie dotyczy.</p></article>
+<article id="s09"><h2>09 · Guide</h2>
+<svg viewBox="0 0 640 360" role="img" aria-label="Tytuł i przewijany przewodnik z regułami i klawiszami, Back na dole">
+<text class="title" x="48" y="48">How to play</text><rect class="field" x="48" y="72" width="544" height="222"/><text x="66" y="97">Goal: defeat your opponent. Target table value: 21.</text><text x="66" y="125">Q Draw · W Play · E Discard · R Pass</text><text x="66" y="153">A / S / F / G Skills · 1–9 Select card · Esc Cancel / Menu</text><text x="66" y="181">♠ Damage · ♥ Heal · ♣ Break armor · ♦ Armor</text><text x="66" y="209">Card values · rounds · cooldowns · hidden information</text><text x="66" y="237">Passing locks actions and shortens the remaining round.</text><text x="66" y="265">Online menu does not pause the match.</text><rect x="582" y="78" width="5" height="86"/><rect class="button" x="48" y="312" width="110" height="25"/><text x="61" y="329">Back (Esc)</text></svg>
+<p>Krótka instrukcja z sekcjami i możliwością przewijania; wartości spójne z aktualnymi regułami. Sterowanie dostępne także bez przeciągania kart.</p></article>
+<article id="s10"><h2>10 · Options</h2>
+<svg viewBox="0 0 640 360" role="img" aria-label="Ustawienia w centralnej kolumnie: fullscreen, suwak głośności i adres serwera, błąd i Back">
+<text class="title" x="48" y="48">Options</text><text x="88" y="101">Fullscreen</text><rect class="field" x="470" y="84" width="24" height="24"/><text x="476" y="101">✓</text><text x="88" y="145">Master volume</text><rect x="285" y="133" width="209" height="10"/><rect class="button" x="422" y="128" width="12" height="20"/><text x="514" y="145">70%</text><text x="88" y="192">Server address</text><rect class="field" x="88" y="205" width="464" height="33"/><text x="100" y="227">https://[server-host]</text><text class="small" x="88" y="263">[ Validation message / changes saved ]</text><rect class="button" x="48" y="312" width="110" height="25"/><text x="61" y="329">Back (Esc)</text></svg>
+<p>Zmiany zapisywane na bieżąco. URL wymaga http(s). Zmiana serwera usuwa poprzednią sesję konta; niepoprawny adres ma widoczny komunikat.</p></article>
+<article id="s11"><h2>11 · Log In</h2>
+<svg viewBox="0 0 640 360" role="img" aria-label="Centralny formularz email i hasło, Log in i Create account, miejsce na błąd oraz Back">
+<text class="title" x="320" y="48" text-anchor="middle">Log in</text><text class="small" x="320" y="69" text-anchor="middle">Server: [configured address]</text><text x="180" y="103">Email</text><rect class="field" x="180" y="111" width="280" height="30"/><text x="191" y="132">player@example.com</text><text x="180" y="164">Password</text><rect class="field" x="180" y="172" width="280" height="30"/><text x="191" y="193">••••••••••</text><rect class="button" x="180" y="222" width="130" height="32"/><text x="218" y="243">Log in</text><rect class="button" x="320" y="222" width="140" height="32"/><text x="342" y="243">Create account</text><text class="small" x="180" y="280">[ Invalid credentials / network error ]</text><rect class="button" x="48" y="312" width="110" height="25"/><text x="61" y="329">Back (Esc)</text></svg>
+<p>W trakcie żądania stan Loading bez powtórnego wysyłania. Niepotwierdzony email prowadzi do S13. Hasło nie jest utrwalane.</p></article>
+<article id="s12"><h2>12 · Register</h2>
+<svg viewBox="0 0 640 360" role="img" aria-label="Formularz rejestracji z czterema polami, wymaganiami hasła i przyciskiem utworzenia konta">
+<text class="title" x="320" y="38" text-anchor="middle">New account</text><text x="180" y="66">Username</text><rect class="field" x="180" y="73" width="280" height="25"/><text x="191" y="91">[2–16 characters]</text><text x="180" y="116">Email</text><rect class="field" x="180" y="123" width="280" height="25"/><text x="191" y="141">player@example.com</text><text x="180" y="166">Password</text><rect class="field" x="180" y="173" width="280" height="25"/><text x="191" y="191">••••••••••</text><text x="180" y="216">Repeat password</text><rect class="field" x="180" y="223" width="280" height="25"/><text x="191" y="241">••••••••••</text><text class="small" x="180" y="266">Password requirements / field validation message</text><rect class="button" x="180" y="278" width="280" height="28"/><text x="320" y="297" text-anchor="middle">Create account</text><rect class="button" x="48" y="320" width="110" height="25"/><text x="61" y="337">Back (Esc)</text></svg>
+<p>Etykiety stale widoczne; wymagania hasła zgodne z serwerem. Niezgodne hasła pozostawiają formularz; sukces otwiera potwierdzenie emaila.</p></article>
+<article id="s13"><h2>13 · Confirm Email</h2>
+<svg viewBox="0 0 640 360" role="img" aria-label="Informacja o wysłanym kodzie, email i sześciocyfrowy kod, Confirm i ponowne wysłanie">
+<text class="title" x="320" y="48" text-anchor="middle">Confirm your email</text><text class="small" x="320" y="73" text-anchor="middle">Enter the 6-digit code sent to your email.</text><text x="180" y="109">Email</text><rect class="field" x="180" y="117" width="280" height="30"/><text x="191" y="138">player@example.com</text><text x="180" y="172">Code</text><rect class="field" x="180" y="180" width="280" height="30"/><text x="191" y="201">[ six digits ]</text><rect class="button" x="180" y="228" width="130" height="32"/><text x="218" y="249">Confirm</text><rect class="button" x="320" y="228" width="140" height="32"/><text x="333" y="249">Resend confirmation</text><text class="small" x="180" y="283">[ Code invalid / expired / new code sent ]</text><rect class="button" x="48" y="312" width="110" height="25"/><text x="61" y="329">Back (Esc)</text></svg>
+<p>Adres przejęty z rejestracji/logowania. Ponowne wysłanie respektuje ograniczenia serwera. Sukces potwierdza i loguje konto, po czym otwiera lobby.</p></article>
+<article id="s14"><h2>14 · Lobby</h2>
+<svg viewBox="0 0 640 360" role="img" aria-label="Nazwa i status połączenia u góry, wybór rycerza, Ranked i Casual, panel prywatnego meczu, Back i Profile">
+<text class="title" x="320" y="38" text-anchor="middle">Online</text><text x="320" y="61" text-anchor="middle">Player: [username] · [rank / rating]</text><text class="small" x="320" y="84" text-anchor="middle">● Connected / Connecting / Reconnecting</text><rect x="148" y="99" width="344" height="34"/><text x="165" y="121">Knight: ◀ Spyglass Knight · 30 HP ▶</text><rect class="button" x="148" y="148" width="162" height="33"/><text x="186" y="170">Ranked match</text><rect class="button" x="330" y="148" width="162" height="33"/><text x="367" y="170">Casual match</text><rect x="148" y="197" width="344" height="103"/><text x="166" y="219">Private match</text><rect class="button" x="166" y="229" width="308" height="26"/><text x="238" y="247">Create private match</text><rect class="field" x="166" y="264" width="208" height="26"/><text x="176" y="282">Invite code: [code]</text><rect class="button" x="384" y="264" width="90" height="26"/><text x="415" y="282">Join</text><rect class="button" x="48" y="320" width="110" height="25"/><text x="61" y="337">Back (Esc)</text><text class="small" x="180" y="337">[ status / error ]</text><rect class="button" x="482" y="320" width="110" height="25"/><text x="513" y="337">Profile</text></svg>
+<p>Dane profilu są rzeczywiste. Oczekiwanie zastępuje panel trybów widokiem S15; nie można dołączyć do dwóch trybów naraz.</p></article>
+<article id="s15"><h2>15 · Searching / private waiting</h2>
+<svg viewBox="0 0 640 360" role="img" aria-label="Centralny status oczekiwania, timer albo kod prywatny, wskaźnik animacji i Cancel">
+<text class="title" x="320" y="83" text-anchor="middle">Searching ranked</text><text x="320" y="115" text-anchor="middle">Elapsed: 0:12</text><rect x="251" y="142" width="28" height="38"/><rect class="selected" x="287" y="138" width="28" height="38"/><rect x="323" y="142" width="28" height="38"/><rect x="359" y="142" width="28" height="38"/><text x="320" y="213" text-anchor="middle">The match starts when an opponent is found.</text><text class="small" x="320" y="240" text-anchor="middle">Private variant: Invite code [ABC234] · Copied · expires in 10 min</text><rect class="button" x="240" y="268" width="160" height="34"/><text x="320" y="290" text-anchor="middle">Cancel (Esc)</text></svg>
+<p>Ten sam układ dla Ranked/Casual i oczekiwania na kod prywatny. Animacja nie sugeruje procentu postępu. Tylko zdarzenie serwera otwiera mecz.</p></article>
+<article id="s16"><h2>16 · Profile</h2>
+<svg viewBox="0 0 640 360" role="img" aria-label="Nazwa i ranga u góry, statystyki, lista ostatnich wyników, Back i Log out na dole">
+<text class="title" x="320" y="40" text-anchor="middle">[username]</text><text x="320" y="65" text-anchor="middle">[rank] · [display rating]</text><rect x="88" y="82" width="464" height="42"/><text x="110" y="108">Ranked W [n] · L [n] · D [n]       All matches [n]</text><text x="88" y="150">Recent matches · latest 20</text><rect x="88" y="162" width="464" height="30"/><text x="100" y="182">Win     vs [opponent]     Spyglass / Diamond     +[n]</text><rect x="88" y="200" width="464" height="30"/><text x="100" y="220">Loss    vs [opponent]     Ace / Spyglass             −[n]</text><rect x="88" y="238" width="464" height="30"/><text x="100" y="258">Draw   vs [opponent]     Diamond / Ace             —</text><text class="small" x="88" y="292">Alternative states: Loading / No matches yet / Error + retry</text><rect class="button" x="48" y="312" width="110" height="25"/><text x="61" y="329">Back (Esc)</text><rect class="button" x="482" y="312" width="110" height="25"/><text x="512" y="329">Log out</text></svg>
+<p>Lista przewijana; liczby są przykładami układu. W/L/D dotyczą ranked, liczba meczów wszystkich trybów. Back wraca do lobby; Log out do menu.</p></article></div></section>
+<section id="style-guide" class="chapter"><h2 id="style-1">Przewodnik stylów</h2>
+<h3 id="style-2">1. Kierunek wizualny i siatka</h3>
+<p>Mroczna, średniowieczna stylistyka pixel art: heraldyka, oszczędne ornamenty, czarne tło i jasne karty. Złoto podkreśla wybór i główne działanie, czerwień zagrożenie, błękit umiejętności. Cieniowanie ilustracji ditheringiem, bez wygładzania pikseli. Ornament nie może utrudniać odczytu liczb, kart ani timera.</p>
+<p>Baza gry: <strong>640×360 px</strong>. Referencyjna rozdzielczość interfejsu: <strong>1280×720 px</strong>, czyli skala ×2. Wszystkie podane niżej rozmiary UI odnoszą się do rozdzielczości referencyjnej, chyba że wskazano bazę. Przykład: margines 96 px to 48 px w bazowej siatce Godota. Skalowanie całkowite: ×2 przy 720p, ×3 przy 1080p, ×4 przy 1440p i ×6 przy 4K. Inne proporcje otrzymują czarne pasy; obszar gry pozostaje 16:9. Filtrowanie nearest i pixel snap.</p>
+<p>Siatka odstępów: 4, 8, 12, 16, 24, 32, 48 px. Menu: margines boczny 96 px, górny 48 px. Mecz: boczny 40 px, pasek górny 56 px. Przyciski i pola: promień 2 px; panele/karty maksymalnie 4 px. Cień przycisku twardy, 1–2 px w bazie, bez rozmycia. Karty bazowo około 48×64 px; ostateczny układ ręki może nakładać je na siebie, ale ich wybór i wartości muszą pozostać czytelne.</p>
+<h3 id="style-3">2. Kolorystyka</h3>
+<p>Paleta obowiązuje we wszystkich widokach aplikacji. Kolory należy stosować przez nazwane tokeny.</p>
+<div class="table-wrap"><table><thead><tr><th scope="col">Token</th><th scope="col">HEX</th><th scope="col">Przeznaczenie</th></tr></thead><tbody>
+<tr><td><code>base/night</code></td><td><code>#0E0E12</code></td><td>Tło widoków</td></tr>
+<tr><td><code>base/surface</code></td><td><code>#18181F</code></td><td>Panele i wiersze</td></tr>
+<tr><td><code>base/surface-raised</code></td><td><code>#24242D</code></td><td>Wybrana pozycja i podniesione powierzchnie</td></tr>
+<tr><td><code>base/line</code></td><td><code>#3A3A44</code></td><td>Dekoracyjne obramowania i separatory</td></tr>
+<tr><td><code>base/black</code></td><td><code>#000000</code></td><td>Boot, górny pasek, letterbox</td></tr>
+<tr><td><code>text/primary</code></td><td><code>#FFFFFF</code></td><td>Treść, liczby, aktywne etykiety</td></tr>
+<tr><td><code>text/secondary</code></td><td><code>#A9A9B0</code></td><td>Opisy i podpowiedzi</td></tr>
+<tr><td><code>text/muted</code></td><td><code>#6B6B73</code></td><td>Wyłącznie treść nieistotna i elementy nieaktywne</td></tr>
+<tr><td><code>accent/gold</code></td><td><code>#D9B44A</code></td><td>Nagłówki, fokus, główna akcja</td></tr>
+<tr><td><code>accent/blood</code></td><td><code>#B3202A</code></td><td>HP, zagrożenie, czerwone kolory kart</td></tr>
+<tr><td><code>accent/diamond</code></td><td><code>#3FA0D9</code></td><td>Merge, informacja i akcent umiejętności</td></tr>
+<tr><td><code>accent/ember</code></td><td><code>#E8892B</code></td><td>Cooldowny i ostrzeżenia</td></tr>
+<tr><td><code>state/success</code></td><td><code>#5FB85A</code></td><td>Gotowość, połączenie, sukces</td></tr>
+<tr><td><code>card/paper</code></td><td><code>#EDE6D6</code></td><td>Awers karty</td></tr>
+<tr><td><code>card/ink</code></td><td><code>#1A1A1F</code></td><td>Czarne symbole i wartości na kartach</td></tr>
+</tbody></table></div>
+<p>Wymagany kontrast ważnego tekstu: minimum 4,5:1; dużego tekstu i istotnych granic kontrolek: 3:1. <code>text/muted</code>, <code>base/line</code> i ciemna czerwień nie nadają się samodzielnie do ważnych etykiet na ciemnym tle. Błąd: ikona/obramowanie czerwone, treść biała lub jasna; timer poniżej 5 s może mieć czerwone tło i białe cyfry. Pola muszą mieć rozpoznawalną granicę/fokus o odpowiednim kontraście. Nie wystarczy skopiować palety bez sprawdzenia kombinacji.</p>
+<h3 id="style-4">3. Typografia</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col">Styl tekstowy</th><th scope="col">Krój</th><th scope="col">Rozmiar / interlinia</th><th scope="col">Zastosowanie</th></tr></thead><tbody>
+<tr><td><code>Display/Logo</code></td><td>Jacquard 12</td><td>96 px / 100%</td><td>Logo i tytuł wyniku</td></tr>
+<tr><td><code>Display/Title</code></td><td>Jacquard 12</td><td>56 px / 110%</td><td>Tytuły ekranów</td></tr>
+<tr><td><code>Display/Heading</code></td><td>Jacquard 12</td><td>36 px / 110%</td><td>Sekcje i wyróżnienia</td></tr>
+<tr><td><code>Body/Large</code></td><td>Tiny5</td><td>24 px / 130%</td><td>Menu, nazwy postaci</td></tr>
+<tr><td><code>Body/Regular</code></td><td>Tiny5</td><td>18 px / 140%</td><td>Treść, przyciski</td></tr>
+<tr><td><code>Body/Small</code></td><td>Tiny5</td><td>14 px / 140%</td><td>Pomocnicze etykiety</td></tr>
+<tr><td><code>Label/Key</code></td><td>Tiny5</td><td>12 px / 120%</td><td>Pomocnicze etykiety klawiszy</td></tr>
+<tr><td><code>Card/Value</code></td><td>Tiny5</td><td>28 px / 100%</td><td>Wartości kart</td></tr>
+</tbody></table></div>
+<p>Tekst istotny ma co najmniej 18 px przy 1280×720; 12–14 px stosuje się do etykiet pomocniczych po kontroli czytelności. Liczby, sumy i timery używają czytelnego kroju; ozdobny blackletter jest przeznaczony do większych nagłówków. Zasoby typograficzne są przekazywane wraz z licencjami dopuszczającymi ich wykorzystanie w aplikacji.</p>
+<h3 id="style-5">4. Ikony i komponenty</h3>
+<p>Ikony na siatce 8/12/16 px w bazie. ♠ obrażenia, ♥ leczenie, ♣ niszczenie pancerza, ♦ budowa pancerza; herb identyfikuje rycerza. Pancerz prezentowany jako osobna wartość <code>+N</code> przy HP, z ikoną/etykietą; wariant odpowiadający istniejącej grze jest szary, błękit pozostaje akcentem magicznym. Stanu połączenia nie sygnalizuje sama kropka — obok jest tekst.</p>
+<div class="table-wrap"><table><thead><tr><th scope="col">Komponent</th><th scope="col">Wymagane stany i zachowanie</th></tr></thead><tbody>
+<tr><td>Primary / Secondary</td><td>Default, Hover, Pressed, Focus, Disabled, Loading; jeden dominujący cel na formularz</td></tr>
+<tr><td>Menu Item</td><td>Default, Selected/Focus; złota ramka i wskaźnik ♠, także bez myszy</td></tr>
+<tr><td>Button/Key</td><td>Nazwa akcji, klawisz, gotowość lub pozostały cooldown; niedostępność z przyczyną</td></tr>
+<tr><td>Field</td><td>Etykieta nad polem, wartość, Focus, Error, Disabled; hasło zamaskowane; błąd tekstowo</td></tr>
+<tr><td>Card</td><td>Czerwona/czarna, rewers, Hover, Selected, cel niedozwolony, połączona; wybrana unosi się i ma ramkę</td></tr>
+<tr><td>HP Bar</td><td>Aktualne/maksymalne HP w liczbach, wypełnienie, obok pancerz; animacja nie zastępuje wartości</td></tr>
+<tr><td>Timer</td><td>Pozostały czas i numer rundy; wyróżnienie poniżej 5 s; aktualizacja według stanu sesji</td></tr>
+<tr><td>Cooldown</td><td>Ikona akcji, liczba sekund, osłona/wypełnienie; bez pozorowania gotowości po odrzuceniu komendy</td></tr>
+<tr><td>Dialog</td><td>Nagłówek, skutek działania, potwierdzenie i anulowanie; fokus domyślnie na bezpiecznej opcji</td></tr>
+<tr><td>History Row</td><td>Wynik słownie, przeciwnik, postacie, zmiana rankingu lub brak zastosowania; brak pozornego przycisku replay</td></tr>
+</tbody></table></div>
+<p>Pola tekstowe obsługują Tab/Shift+Tab, Enter i wklejanie. Fokus klawiatury jest równie widoczny jak hover. Elementy interaktywne mają obszar trafienia co najmniej 32×32 px w rozdzielczości referencyjnej, podstawowe przyciski wysokość co najmniej 40 px. Dotyczy to także ikon; obszar trafienia może być większy od grafiki.</p>
+<h3 id="style-6">5. Ruch, komunikaty i stany brzegowe</h3>
+<p>Przejście widoku: około 350–450 ms, hover około 150 ms, pauza około 300 ms. Sprzątanie stołu po rundzie do 700 ms; efekty nie wstrzymują zegara online. Krótki twardy ruch przycisku przy wciśnięciu zamiast miękkiego cienia. Puls timera nie może przesuwać innych elementów ani pogarszać odczytu.</p>
+<p>UI używa krótkich angielskich etykiet w sentence case: <code>Log in</code>, <code>Play again</code>, <code>Back to lobby</code>. Błąd zawiera działanie naprawcze, np. <code>Enter the invite code</code> lub <code>Connection lost. Reconnecting…</code>. Komunikaty walidacji i sieci pozostają do poprawienia problemu; krótkie odrzucenie akcji może być toastem. Loading nie zasłania treści formularza i blokuje ponowne wysłanie.</p>
+<p>Każdy widok danych online ma Loading, Content, Empty i Error, gdzie dany stan ma zastosowanie. Szczególnie: pusta historia, wygasły kod, brak połączenia, nieudana inicjalizacja, błąd zapisu kampanii. Komunikaty odzwierciedlają rzeczywisty stan danych i połączenia.</p>
+<h3 id="style-7">6. Biblioteka komponentów</h3>
+<p>Komponenty: <code>Button/Primary</code>, <code>Button/Secondary</code>, <code>Menu Item</code>, <code>Button/Key</code>, <code>Field</code>, <code>Card</code>, <code>HP Bar</code>. Warianty obejmują stany opisane w sekcji 4, w tym fokus, ładowanie, niedostępność i błędy. Nakładki zachowują kontekst aktualnego widoku; rozgrywka i formularze korzystają ze wspólnych tokenów kolorystycznych i typograficznych.</p></section>
+<footer>Black Knights · Dokumentacja projektowa · Wersja 1.0 · 25.11.2026</footer></main></div></body></html>
